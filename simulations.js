@@ -87,9 +87,13 @@
       const description = svg('text', { x, y: y - 59, 'text-anchor': 'middle', class: 'district-description' });
       description.textContent = district.description;
       marker.append(title, description);
+      // Keep visual sizing independent from the outer marker's hover-lift transform.
+      const markerVisual = svg('g', {});
+      markerVisual.append(...marker.childNodes);
+      marker.append(markerVisual);
       labels.append(marker);
       hits.append(svg('path', { d: district.path, class: 'district-hover-target', 'data-hover-district': index }));
-      tiles.push({ group, marker, top, shadow, sides, faces, anchorY: y, lift: 0 });
+      tiles.push({ group, marker, markerVisual, top, shadow, sides, faces, anchorX: x, anchorY: y, lift: 0 });
     });
     overlay.append(areas, hits, labels);
     scene.append(overlay);
@@ -194,6 +198,7 @@
       10: { src: 'assets/simulations/cities-skylines/Cities%20Skylines%202026.11.15%20-%2016.19.12.03%20-%20Web.mp4' }
     };
     let selectedDistrict = null;
+    let viewingTransitStation = false;
     function prepareDistrictClip(index) {
       const clip = districtClips[index];
       if (!clip || (districtVideo.getAttribute('src') === clip.src && !districtVideo.error)) return;
@@ -232,6 +237,41 @@
     districtInfo.setAttribute('aria-label', 'About this district');
     districtInfo.hidden = true;
     districtViewer.append(districtVideo, backButton, viewerStatus, viewerTitle, districtInfo);
+    const airportPointers = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    airportPointers.setAttribute('viewBox', '0 0 2258 1270.125');
+    airportPointers.setAttribute('role', 'img');
+    airportPointers.setAttribute('aria-label', 'Intercity bus terminal and Rapid transit train terminal locations');
+    airportPointers.classList.add('airport-pointers');
+    // Points follow the supplied airport reference in the uncropped 16:9 video frame.
+    airportPointers.innerHTML = '<g><circle cx="952" cy="189" r="9"/><circle class="airport-pointer-dot" cx="952" cy="189" r="2.5"/><path d="M960 194 L1102 281 L1126 281"/><text class="airport-pointer-number" x="1140" y="263">01 / GROUND CONNECTION</text><text x="1140" y="292">Intercity bus terminal</text></g><g><circle cx="1589" cy="788" r="9"/><circle class="airport-pointer-dot" cx="1589" cy="788" r="2.5"/><path d="M1585 780 L1509 641 L1485 641"/><text class="airport-pointer-number" x="1471" y="623" text-anchor="end">02 / GROUND CONNECTION</text><text x="1471" y="652" text-anchor="end">Rapid transit train terminal</text></g>';
+    districtViewer.append(airportPointers);
+    const whiteRockPointers = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    // Reference: 1913 × 1112 screenshot, with the horizontal cover crop restored.
+    whiteRockPointers.setAttribute('viewBox', '0 0 1976.889 1112');
+    whiteRockPointers.setAttribute('role', 'group');
+    whiteRockPointers.setAttribute('aria-label', 'White Rock points of interest: rapid transit rail station, three hotels, and oceanfront park');
+    whiteRockPointers.classList.add('airport-pointers', 'white-rock-pointers');
+    const poiCircle = (x, y) => `<circle cx="${x}" cy="${y}" r="9"/><circle class="airport-pointer-dot" cx="${x}" cy="${y}" r="2.5"/>`;
+    whiteRockPointers.innerHTML = `
+      <g class="transit-poi" role="button" tabindex="0" aria-label="Watch rapid transit rail station clip" transform="translate(240 -16)"><rect x="780" y="319" width="345" height="62" fill="transparent"/>${poiCircle(631, 500)}<path d="M637 493 L754 358 L778 358"/>
+        <text class="airport-pointer-number" x="792" y="340">01 / POINT OF INTEREST</text>
+        <text x="792" y="369">Rapid transit rail station</text></g>
+      <g transform="translate(200 -32)">${poiCircle(454, 565)}${poiCircle(858, 654)}${poiCircle(344, 747)}
+        <path d="M462 570 L574 635 M849 654 L676 654 M352 744 L574 674"/>
+        <text class="airport-pointer-number" x="590" y="630">02 / POI</text>
+        <text x="590" y="659">Hotels</text></g>
+      <g transform="translate(75 -80)">${poiCircle(1482, 974)}<path d="M1479 965 L1390 714 L1366 714"/>
+        <text class="airport-pointer-number" x="1352" y="696" text-anchor="end">03 / POINT OF INTEREST</text>
+        <text x="1352" y="725" text-anchor="end">Oceanfront park</text></g>`;
+    districtViewer.append(whiteRockPointers);
+    const transitPoi = whiteRockPointers.querySelector('.transit-poi');
+    transitPoi.addEventListener('click', () => switchTransitView(true));
+    transitPoi.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        switchTransitView(true);
+      }
+    });
     document.body.append(districtViewer);
 
 
@@ -284,6 +324,25 @@
       const width = Math.max(districtViewer.clientWidth, districtViewer.clientHeight * ratio);
       detailScene.style.width = width + 'px';
       detailScene.style.height = width / ratio + 'px';
+      airportPointers.style.width = width + 'px';
+      airportPointers.style.height = width / ratio + 'px';
+      airportPointers.classList.toggle('is-visible', districtViewer.open && selectedDistrict === 10 && districtViewer.classList.contains('is-ready') && !closingViewer);
+      whiteRockPointers.style.width = width + 'px';
+      whiteRockPointers.style.height = width / ratio + 'px';
+      const showWhiteRockPointers = districtViewer.open && selectedDistrict === 8 && !viewingTransitStation && districtViewer.classList.contains('is-ready') && !closingViewer;
+      whiteRockPointers.classList.toggle('is-visible', showWhiteRockPointers);
+      transitPoi.setAttribute('tabindex', showWhiteRockPointers ? '0' : '-1');
+      // Both SVG maps have different coordinate systems. Match the main map's
+      // actual on-screen label and pin dimensions without moving their anchors.
+      const mainWidth = parseFloat(scene.style.width) || scene.clientWidth;
+      const mainHeight = parseFloat(scene.style.height) || scene.clientHeight;
+      const scaleX = (mainWidth / 2048) / (width / referenceWidth);
+      const scaleY = (mainHeight / 1050) / ((width / ratio) / referenceHeight);
+      if (scaleX > 0 && scaleY > 0) {
+        detailMap.tiles.forEach(tile => {
+          tile.markerVisual.setAttribute('transform', `translate(${tile.anchorX} ${tile.anchorY}) scale(${scaleX} ${scaleY}) translate(${-tile.anchorX} ${-tile.anchorY})`);
+        });
+      }
       detailMap.refresh();
     }
     window.addEventListener('resize', syncDetailMap);
@@ -311,8 +370,31 @@
       viewerStatus.textContent = 'The clip could not load. Please try again in Chrome or Edge.';
     });
     let closingViewer = false;
+    function switchTransitView(showStation) {
+      if (!districtViewer.open || selectedDistrict !== 8 || closingViewer) return;
+      viewingTransitStation = showStation;
+      arrivalAnimation?.cancel();
+      districtViewer.classList.remove('is-ready');
+      districtVideo.pause();
+      districtInfo.hidden = showStation;
+      const title = showStation ? 'Rapid transit rail station' : 'White Rock';
+      viewerTitle.textContent = title;
+      districtViewer.setAttribute('aria-label', `${title} video`);
+      backButton.textContent = showStation ? '← Back to White Rock' : '← Back to Maxipolis';
+      viewerStatus.textContent = `Loading ${title}…`;
+      syncDetailMap();
+      districtVideo.src = showStation
+        ? 'assets/simulations/cities-skylines/Cities%20Skylines%202026.11.15%20-%2016.21.20.06%20-%20Web.mp4'
+        : districtClips[8].src;
+      districtVideo.load();
+      districtVideo.play().then(revealDistrictVideo).catch(error => {
+        if (error.name !== 'AbortError') viewerStatus.textContent = 'The clip could not play. Please go back and try again.';
+      });
+      backButton.focus();
+    }
     function returnToMap() {
       if (closingViewer) return;
+      if (viewingTransitStation) { switchTransitView(false); return; }
       closingViewer = true;
       syncDetailMap();
       overview.play().catch(() => {});
@@ -331,6 +413,8 @@
     districtViewer.addEventListener('close', () => {
 
       districtVideo.pause();
+      viewingTransitStation = false;
+      backButton.textContent = '← Back to Maxipolis';
       districtViewer.classList.remove('is-ready');
       syncDetailMap();
 
@@ -345,11 +429,14 @@
     function visitDistrict(index) {
       if (!districtClips[index] || districtViewer.open || !stage.classList.contains('show-districts')) return;
       selectedDistrict = index;
-      const infoTemplate = index === 10 ? document.querySelector('#mnk-airport-info') : null;
+      const infoTemplates = { 10: '#mnk-airport-info', 8: '#white-rock-info' };
+      const infoTemplate = infoTemplates[index] ? document.querySelector(infoTemplates[index]) : null;
       districtInfo.replaceChildren();
       districtInfo.hidden = !infoTemplate;
+      districtInfo.classList.toggle('white-rock-info', index === 8);
       if (infoTemplate) districtInfo.append(infoTemplate.content.cloneNode(true));
       viewerTitle.textContent = districts[index].name;
+      viewerTitle.hidden = index === 0;
       districtViewer.setAttribute('aria-label', `${districts[index].name} video`);
       clearDistrictHover();
       previousOverflow = document.body.style.overflow;
@@ -426,6 +513,7 @@
       const sceneWidth = Math.max(width, stageHeight * ratio);
       scene.style.width = `${sceneWidth}px`;
       scene.style.height = `${sceneWidth / ratio}px`;
+      if (districtViewer.open) syncDetailMap();
       stage.classList.toggle('show-districts', amount > 0.85);
       if (amount <= 0.85) mainMap.clear();
       overlay.setAttribute('aria-hidden', String(amount <= 0.85));

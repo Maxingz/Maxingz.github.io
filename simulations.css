@@ -14,12 +14,43 @@
 [data-hover-district="0"], [data-hover-district="1"], [data-hover-district="2"], [data-hover-district="3"], [data-hover-district="4"], [data-hover-district="5"], [data-hover-district="6"], [data-hover-district="7"], [data-hover-district="8"], [data-hover-district="9"], [data-hover-district="10"], [data-hover-district="11"] { cursor: pointer; }
 .district-viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; overflow: hidden; }
 .district-viewer::backdrop { background: transparent; }
-.district-viewer-info { position: absolute; z-index: 3; bottom: 1.5rem; left: 1.5rem; width: min(24rem, calc(100% - 3rem)); max-height: 40dvh; overflow-y: auto; padding: 1rem 1.2rem; border: 1px solid rgb(174 221 237 / 45%); border-radius: 0.65rem; background: rgb(23 59 76 / 65%); backdrop-filter: blur(8px); color: #eef9ff; box-shadow: 0 4px 24px rgb(0 0 0 / 12%); opacity: 0; transition: opacity 400ms ease; }
+.district-viewer-info { position: absolute; z-index: 3; bottom: clamp(32px, 12vh, 140px); left: clamp(16px, 2vw, 40px); width: clamp(290px, 23vw, 370px); max-width: calc(100% - 32px); max-height: calc(100dvh - 100px - clamp(32px, 12vh, 140px)); overflow-y: auto; padding: 0; border: 1px solid rgb(179 225 230 / 35%); border-radius: 14px; background: linear-gradient(145deg, rgb(18 49 62 / 88%), rgb(12 31 43 / 78%)); backdrop-filter: blur(14px); color: #eef9ff; box-shadow: 0 16px 48px rgb(0 0 0 / 24%), inset 0 1px rgb(255 255 255 / 10%); opacity: 0; transition: opacity 400ms ease; scrollbar-width: thin; scrollbar-color: #7eb9c4 transparent; overscroll-behavior: contain; }
 .district-viewer.is-ready .district-viewer-info { opacity: 1; }
-.district-viewer-info h3 { margin: 0 0 0.6rem; font-size: 1rem; }
-.district-viewer-info p { margin: 0 0 0.8rem; font-size: 0.85rem; line-height: 1.7; }
-.district-viewer-info p:last-child { margin-bottom: 0; }
-@media (max-width: 48rem) { .district-viewer-info { left: 1rem; bottom: 1rem; width: calc(100% - 2rem); max-height: 32dvh; } }
+.airport-card-masthead { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid rgb(186 224 230 / 20%); background: rgb(125 199 203 / 8%); }
+.airport-code { font: 700 32px/1 monospace; letter-spacing: 2px; color: #b6eadc; }
+.airport-card-category { font: 500 10px/1.6 "Segoe UI", sans-serif; letter-spacing: 1.5px; color: #b7d3dc; }
+.airport-card-masthead svg { width: 26px; height: 26px; margin-left: auto; color: #b6eadc; transform: rotate(-30deg); }
+.airport-card-body { padding: 24px 22px 8px; }
+.airport-card-eyebrow { display: block; margin-bottom: 10px; color: #9ed3d1; font: 600 10px/1.5 "Segoe UI", sans-serif; letter-spacing: 1.7px; }
+.district-viewer-info h3 { margin: 0 0 18px; color: #f1fbff; font: 600 23px/1.25 "Segoe UI", sans-serif; }
+.district-viewer-info p { margin: 0 0 16px; color: #d3e4eb; font: 400 15px/1.75 "Segoe UI", sans-serif; }
+.airport-card-connections { margin: 6px 22px 0; padding: 18px 0 22px; border-top: 1px dashed rgb(186 224 230 / 35%); }
+.airport-card-connections > span { color: #9ed3d1; font: 600 10px/1.5 "Segoe UI", sans-serif; letter-spacing: 1.5px; }
+.airport-card-connections ul { display: flex; flex-wrap: wrap; gap: 8px 14px; list-style: none; padding: 0; margin: 10px 0 0; }
+.airport-card-connections li { display: flex; align-items: center; gap: 6px; font: 400 12px/1.5 "Segoe UI", sans-serif; }
+.airport-card-connections li::before { content: ''; width: 5px; height: 5px; border: 1px solid #b6eadc; border-radius: 50%; }
+@media (max-width: 600px) { .district-viewer-info { left: 12px; bottom: 12px; width: calc(100% - 24px); max-width: none; max-height: 38dvh; border-radius: 12px; }.airport-card-masthead { padding: 12px 18px; }.airport-card-body { padding: 18px 18px 0; }.airport-card-connections { margin-inline: 18px; }.airport-code { font-size: 26px; } }
+@media (max-height: 550px) and (min-width: 601px) { .district-viewer-info { bottom: 12px; max-height: calc(100dvh - 100px); width: 290px; } }
+.district-viewer-info.white-rock-info { left: 1.7vw; bottom: 3dvh; width: min(46vw, 880px); height: auto; max-height: none; overflow: visible; }
+.white-rock-info .airport-card-masthead { padding: 12px 20px; }
+.white-rock-info .airport-card-body { padding: 14px 20px 0; }
+.white-rock-info .airport-card-eyebrow { margin-bottom: 6px; }
+.white-rock-info h3 { margin-bottom: 10px; }
+.white-rock-info p { margin-bottom: 10px; line-height: 1.6; }
+.white-rock-info .airport-card-connections { margin: 4px 20px 0; padding: 12px 0 14px; }
+@media (max-width: 600px) { .district-viewer-info.white-rock-info { left: 12px; bottom: 12px; width: calc(100% - 24px); max-height: none; } }
+.airport-pointers { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 400ms; }
+.airport-pointers.is-visible { opacity: 1; visibility: visible; }
+.white-rock-pointers.is-visible .transit-poi { pointer-events: auto; cursor: pointer; }
+.transit-poi:hover text, .transit-poi:focus-visible text { fill: #b6eadc; text-decoration: underline; }
+.transit-poi:focus-visible { outline: none; }
+.transit-poi:focus-visible circle { stroke-width: 4; }
+.airport-pointers circle { fill: rgb(18 49 62 / 30%); stroke: #b6eadc; stroke-width: 2; }
+.airport-pointers .airport-pointer-dot { fill: #b6eadc; stroke: none; }
+.airport-pointers path { fill: none; stroke: #b7dce9; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.airport-pointers text { fill: #f1fbff; font: 500 23px "Segoe UI", sans-serif; paint-order: stroke fill; stroke: rgb(12 31 43 / 80%); stroke-width: 3px; stroke-linejoin: round; }
+.airport-pointers .airport-pointer-number { fill: #b6eadc; font: 600 12px "Segoe UI", sans-serif; letter-spacing: 2px; stroke-width: 2px; }
+@media (prefers-reduced-motion: reduce) { .airport-pointers { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .district-viewer-info { transition: none; } }
 .district-viewer video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; background: transparent; border: 0; outline: none; }
 .district-marker:focus { outline: none; }
