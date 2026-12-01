@@ -206,6 +206,7 @@
     };
     let selectedDistrict = null;
     let viewingTransitStation = false;
+    let viewingInlandSection = null;
     function prepareDistrictClip(index) {
       const clip = districtClips[index];
       if (!clip || (districtVideo.getAttribute('src') === clip.src && !districtVideo.error)) return;
@@ -219,7 +220,7 @@
     });
     // Inland Communities uses only the opening seven seconds; the source file stays intact.
     function loopDistrictOpening() {
-      const end = districtClips[selectedDistrict]?.loopEnd;
+      const end = viewingInlandSection === null ? districtClips[selectedDistrict]?.loopEnd : null;
       if (end && districtVideo.currentTime >= end) districtVideo.currentTime = 0;
     }
     districtVideo.addEventListener('timeupdate', loopDistrictOpening);
@@ -284,6 +285,9 @@
     brentwoodPointers.setAttribute('aria-label', 'Brentwood points of interest: freight terminal, recycling station, central park, WR tram line, and bus depot');
     brentwoodPointers.classList.add('airport-pointers', 'brentwood-pointers');
     brentwoodPointers.innerHTML = `
+      <g class="brentwood-tram-route" aria-hidden="true">
+        <path d="M-25 797 C39 781 109 789 164 807 C235 830 305 857 378 882 C446 906 501 929 564 943 C606 952 646 955 691 955 C771 957 838 958 903 954 C987 950 1069 951 1144 948 L1203 947 Q1223 947 1223 927 L1220 868 Q1219 847 1198 849 L1162 853 Q1142 855 1144 875 L1148 948"/>
+      </g>
       <g>${poiCircle(560, 254)}<path d="M553 261 L470 400 L446 400"/>
         <text class="airport-pointer-number" x="432" y="382" text-anchor="end">01 / POINT OF INTEREST</text>
         <text x="432" y="411" text-anchor="end">Freight terminal</text></g>
@@ -293,13 +297,50 @@
       <g>${poiCircle(946, 690)}<path d="M953 683 L1050 560 L1074 560"/>
         <text class="airport-pointer-number" x="1088" y="542">03 / POINT OF INTEREST</text>
         <text x="1088" y="571">Central park</text></g>
-      <g>${poiCircle(691, 950)}<path d="M684 943 L600 800 L576 800"/>
+      <g class="brentwood-tram-poi" tabindex="-1" role="img" aria-label="WR tram line: highlight route"><rect x="375" y="763" width="200" height="60" fill="transparent"/>${poiCircle(691, 950)}<path d="M684 943 L600 800 L576 800"/>
         <text class="airport-pointer-number" x="562" y="782" text-anchor="end">04 / POINT OF INTEREST</text>
         <text x="562" y="811" text-anchor="end">WR tram line</text></g>
       <g>${poiCircle(1450, 240)}<path d="M1457 247 L1545 360 L1569 360"/>
         <text class="airport-pointer-number" x="1583" y="342">05 / POINT OF INTEREST</text>
         <text x="1583" y="371">Bus depot</text></g>`;
     districtViewer.append(brentwoodPointers);
+    const surreyPointers = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    surreyPointers.setAttribute('viewBox', '0 0 1976.889 1112');
+    surreyPointers.setAttribute('role', 'img');
+    surreyPointers.setAttribute('aria-label', 'Surrey points of interest: Worker barracks, Boat terminal, Freight terminal, and Landfill');
+    surreyPointers.classList.add('airport-pointers', 'surrey-pointers');
+    // Reference markers mapped into the full video frame, including its centred vertical crop.
+    surreyPointers.innerHTML = `
+      <g transform="translate(0 24)">${poiCircle(453, 596)}<path d="M448 588 L362 440 L338 440"/>
+        <text class="airport-pointer-number" x="324" y="422" text-anchor="end">01 / POINT OF INTEREST</text>
+        <text x="324" y="451" text-anchor="end">Worker barracks</text></g>
+      <g transform="translate(0 24)">${poiCircle(926, 990)}<path d="M930 982 L1010 850 L1034 850"/>
+        <text class="airport-pointer-number" x="1048" y="832">02 / POINT OF INTEREST</text>
+        <text x="1048" y="861">Boat terminal</text></g>
+      <g transform="translate(0 24)">${poiCircle(1328, 678)}<path d="M1322 671 L1205 535 L1181 535"/>
+        <text class="airport-pointer-number" x="1167" y="517" text-anchor="end">03 / POINT OF INTEREST</text>
+        <text x="1167" y="546" text-anchor="end">Freight terminal</text></g>
+      <g transform="translate(0 24)">${poiCircle(1272, 364)}<path d="M1266 357 L1135 250 L1111 250"/>
+        <text class="airport-pointer-number" x="1097" y="232" text-anchor="end">04 / POINT OF INTEREST</text>
+        <text x="1097" y="261" text-anchor="end">Landfill</text></g>`;
+    districtViewer.append(surreyPointers);
+    const burnabyPointers = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    burnabyPointers.setAttribute('viewBox', '0 0 1976.889 1112');
+    burnabyPointers.setAttribute('role', 'img');
+    burnabyPointers.setAttribute('aria-label', 'Burnaby points of interest: rapid transit rail terminal, eco-brutalist university, and plaza');
+    burnabyPointers.classList.add('airport-pointers', 'burnaby-pointers');
+    // Anchors checked against the Burnaby clip's full video frame.
+    burnabyPointers.innerHTML = `
+      <g>${poiCircle(925, 575)}<path d="M930 567 L1000 450 L1024 450"/>
+        <text class="airport-pointer-number" x="1038" y="432">01 / POINT OF INTEREST</text>
+        <text x="1038" y="461">Rapid transit rail terminal</text></g>
+      <g>${poiCircle(870, 961)}<path d="M878 957 L978 915 L1002 915"/>
+        <text class="airport-pointer-number" x="1016" y="897">02 / POINT OF INTEREST</text>
+        <text x="1016" y="926">Eco-brutalist university</text></g>
+      <g>${poiCircle(1434, 750)}<path d="M1439 743 L1508 632 L1532 632"/>
+        <text class="airport-pointer-number" x="1546" y="614">03 / POINT OF INTEREST</text>
+        <text x="1546" y="643">Plaza</text></g>`;
+    districtViewer.append(burnabyPointers);
     const transitPoi = whiteRockPointers.querySelector('.transit-poi');
     transitPoi.addEventListener('click', () => switchTransitView(true));
     transitPoi.addEventListener('keydown', event => {
@@ -343,12 +384,37 @@
       tile.marker.addEventListener('focus', () => detailMap.hover(index));
       tile.marker.addEventListener('blur', detailMap.clear);
     });
+    detailMap.overlay.addEventListener('click', event => {
+      const target = event.target.closest('[data-hover-district]');
+      if (target?.dataset.hoverDistrict === '0') returnToMap();
+      if (target && ['1', '2', '3'].includes(target.dataset.hoverDistrict)) switchInlandSection(Number(target.dataset.hoverDistrict));
+    });
+    const coastalPin = detailMap.tiles[0].marker;
+    coastalPin.setAttribute('role', 'button');
+    coastalPin.setAttribute('aria-label', 'Coastal Communities: return to the main Maxipolis map');
+    coastalPin.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        returnToMap();
+      }
+    });
+    [1, 2, 3].forEach(index => {
+      const pin = detailMap.tiles[index].marker;
+      pin.setAttribute('role', 'button');
+      pin.setAttribute('aria-label', `View ${detailSections[index].name}`);
+      pin.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          switchInlandSection(index);
+        }
+      });
+    });
     const detailHint = document.createElement('aside');
     detailHint.className = 'maxipolis-map-hint district-detail-hint';
-    detailHint.innerHTML = '<strong>Explore Inland Communities</strong><p>Hover over a section to lift it and reveal its description.</p>';
+    detailHint.innerHTML = '<strong>Explore Inland Communities</strong><p>Hover over a section to lift it and reveal its description. Click Coastal Communities to return to the main Maxipolis map.</p>';
     districtViewer.append(detailScene, detailHint);
     function syncDetailMap() {
-      const visible = districtViewer.open && selectedDistrict === 0 &&
+      const visible = districtViewer.open && selectedDistrict === 0 && viewingInlandSection === null &&
         districtViewer.classList.contains('is-ready') && !closingViewer;
       detailScene.classList.toggle('show-districts', visible);
       districtViewer.classList.toggle('show-detail-map', visible);
@@ -371,6 +437,13 @@
       brentwoodPointers.style.width = width + 'px';
       brentwoodPointers.style.height = width / ratio + 'px';
       brentwoodPointers.classList.toggle('is-visible', districtViewer.open && selectedDistrict === 7 && districtViewer.classList.contains('is-ready') && !closingViewer);
+      brentwoodPointers.querySelector('.brentwood-tram-poi').setAttribute('tabindex', brentwoodPointers.classList.contains('is-visible') ? '0' : '-1');
+      surreyPointers.style.width = width + 'px';
+      surreyPointers.style.height = width / ratio + 'px';
+      surreyPointers.classList.toggle('is-visible', districtViewer.open && selectedDistrict === 9 && districtViewer.classList.contains('is-ready') && !closingViewer);
+      burnabyPointers.style.width = width + 'px';
+      burnabyPointers.style.height = width / ratio + 'px';
+      burnabyPointers.classList.toggle('is-visible', districtViewer.open && selectedDistrict === 6 && districtViewer.classList.contains('is-ready') && !closingViewer);
       // Both SVG maps have different coordinate systems. Match the main map's
       // actual on-screen label and pin dimensions without moving their anchors.
       const mainWidth = parseFloat(scene.style.width) || scene.clientWidth;
@@ -409,6 +482,33 @@
       viewerStatus.textContent = 'The clip could not load. Please try again in Chrome or Edge.';
     });
     let closingViewer = false;
+    function switchInlandSection(index) {
+      if (!districtViewer.open || selectedDistrict !== 0 || closingViewer) return;
+      viewingInlandSection = index;
+      arrivalAnimation?.cancel();
+      districtViewer.classList.remove('is-ready');
+      districtVideo.pause();
+      districtInfo.hidden = true;
+      const title = index === null ? 'Inland Communities' : detailSections[index].name;
+      viewerTitle.textContent = title;
+      viewerTitle.hidden = index === null;
+      districtViewer.setAttribute('aria-label', `${title} video`);
+      backButton.textContent = index === null ? '← Back to Maxipolis' : '← Back to Inland Communities';
+      viewerStatus.textContent = `Loading ${title}…`;
+      syncDetailMap();
+      districtVideo.src = index === null ? districtClips[0].src
+        : index === 1
+          ? 'assets/simulations/cities-skylines/Cities%20Skylines%202026.11.15%20-%2016.31.26.18%20-%20Web.mp4'
+          : index === 2
+            ? 'assets/simulations/cities-skylines/Cities%20Skylines%202026.11.15%20-%2016.30.44.17%20-%20Web.mp4'
+            : 'assets/simulations/cities-skylines/Cities%20Skylines%202026.11.15%20-%2016.32.00.19%20-%20Web.mp4';
+      districtVideo.loop = true;
+      districtVideo.load();
+      districtVideo.play().then(revealDistrictVideo).catch(error => {
+        if (error.name !== 'AbortError') viewerStatus.textContent = 'The clip could not play. Please go back and try again.';
+      });
+      backButton.focus();
+    }
     function switchTransitView(showStation) {
       if (!districtViewer.open || selectedDistrict !== 8 || closingViewer) return;
       viewingTransitStation = showStation;
@@ -433,6 +533,7 @@
     }
     function returnToMap() {
       if (closingViewer) return;
+      if (viewingInlandSection !== null) { switchInlandSection(null); return; }
       if (viewingTransitStation) { switchTransitView(false); return; }
       closingViewer = true;
       syncDetailMap();
@@ -453,6 +554,7 @@
 
       districtVideo.pause();
       viewingTransitStation = false;
+      viewingInlandSection = null;
       backButton.textContent = '← Back to Maxipolis';
       districtViewer.classList.remove('is-ready');
       syncDetailMap();
@@ -468,13 +570,14 @@
     function visitDistrict(index) {
       if (!districtClips[index] || districtViewer.open || !stage.classList.contains('show-districts')) return;
       selectedDistrict = index;
-      const infoTemplates = { 10: '#mnk-airport-info', 8: '#white-rock-info', 7: '#brentwood-info', 9: '#surrey-info' };
+      const infoTemplates = { 10: '#mnk-airport-info', 8: '#white-rock-info', 7: '#brentwood-info', 9: '#surrey-info', 6: '#burnaby-info' };
       const infoTemplate = infoTemplates[index] ? document.querySelector(infoTemplates[index]) : null;
       districtInfo.replaceChildren();
       districtInfo.hidden = !infoTemplate;
       districtInfo.classList.toggle('white-rock-info', index === 8);
       districtInfo.classList.toggle('brentwood-info', index === 7);
       districtInfo.classList.toggle('surrey-info', index === 9);
+      districtInfo.classList.toggle('burnaby-info', index === 6);
       if (infoTemplate) districtInfo.append(infoTemplate.content.cloneNode(true));
       viewerTitle.textContent = districts[index].name;
       viewerTitle.hidden = index === 0;
