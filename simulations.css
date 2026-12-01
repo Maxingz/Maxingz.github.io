@@ -9,7 +9,15 @@
 .maxipolis-map-hint { position: absolute; top: 0.75rem; left: 0.75rem; z-index: 2; width: min(12rem, calc(100% - 1.5rem)); padding: 0.5rem 0.65rem; border: 1px solid rgb(132 181 206 / 25%); border-radius: 0.4rem; background: rgb(190 222 237 / 38%); backdrop-filter: blur(2px); color: #254454; font-size: 0.6rem; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 250ms; pointer-events: none; }
 .maxipolis-map-hint strong { display: block; margin-bottom: 0.2rem; font-size: 0.68rem; }
 .maxipolis-map-hint p { margin: 0; }
+.maxipolis-map-hint .maxipolis-naming-note { margin-top: 0.5rem; }
 .show-districts .maxipolis-map-hint { opacity: 1; visibility: visible; }
+.maxipolis-scroll-cue { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; z-index: 3; transform: translateX(-50%); width: min(440px, calc(100% - 48px)); color: #d9f4f5; font-size: clamp(16px, 1.3vw, 22px); font-weight: 400; letter-spacing: 0.06em; text-align: center; text-shadow: 0 2px 5px rgb(7 30 40 / 90%); opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 250ms; pointer-events: none; }
+.maxipolis-scroll-cue > span:first-child { display: block; padding-bottom: 10px; }
+.maxipolis-scroll-cue::before { content: ''; position: absolute; bottom: 30px; left: 0; width: 100%; height: 1px; background: linear-gradient(90deg, transparent, #b7dce9 15%, #e7ffff 50%, #b7dce9 85%, transparent); box-shadow: 0 1px 6px rgb(12 31 43 / 50%); }
+.maxipolis-scroll-cue .scroll-cue-arrow-track { width: 30px; height: 30px; margin: 0 auto; }
+.maxipolis-scroll-cue .scroll-cue-arrow { width: 30px; height: 30px; filter: drop-shadow(0 2px 3px rgb(7 30 40 / 70%)); }
+@media (prefers-reduced-motion: reduce) { .maxipolis-scroll-cue .scroll-cue-arrow { animation: none; } }
+.show-districts:not(.is-visiting-district) .maxipolis-scroll-cue { opacity: 1; visibility: visible; }
 .is-visiting-district .maxipolis-districts, .is-visiting-district .maxipolis-map-hint { opacity: 0; pointer-events: none; }
 [data-hover-district="0"], [data-hover-district="1"], [data-hover-district="2"], [data-hover-district="3"], [data-hover-district="4"], [data-hover-district="5"], [data-hover-district="6"], [data-hover-district="7"], [data-hover-district="8"], [data-hover-district="9"], [data-hover-district="10"], [data-hover-district="11"] { cursor: pointer; }
 .district-viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; overflow: hidden; }
@@ -39,15 +47,31 @@
 .white-rock-info p { margin-bottom: 10px; line-height: 1.6; }
 .white-rock-info .airport-card-connections { margin: 4px 20px 0; padding: 12px 0 14px; }
 @media (max-width: 600px) { .district-viewer-info.white-rock-info { left: 12px; bottom: 12px; width: calc(100% - 24px); max-height: none; } }
+.district-viewer-info.brentwood-info { left: auto; right: clamp(16px, 3vw, 48px); bottom: clamp(24px, 6vh, 64px); width: min(44vw, 560px); max-width: calc(100% - 32px); height: auto; max-height: calc(100dvh - 90px); }
+.brentwood-info .airport-card-masthead svg { transform: none; }
+.brentwood-info .airport-card-masthead { padding: 14px 22px; }
+.brentwood-info .airport-card-body { padding: 16px 22px 0; }
+.brentwood-info .airport-card-eyebrow { margin-bottom: 6px; }
+.brentwood-info h3 { margin-bottom: 10px; }
+.brentwood-info p { margin-bottom: 10px; line-height: 1.6; }
+.brentwood-info .airport-card-connections { margin: 4px 22px 0; padding: 12px 0 16px; }
+@media (max-width: 600px) { .district-viewer-info.brentwood-info { right: 12px; left: 12px; bottom: 12px; width: calc(100% - 24px); max-height: none; } }
+.district-viewer-info.surrey-info { left: auto; right: clamp(16px, 3vw, 48px); bottom: clamp(24px, 9vh, 90px); }
+.surrey-info .airport-card-masthead svg { transform: none; }
+@media (max-width: 600px) { .district-viewer-info.surrey-info { right: 12px; left: 12px; bottom: 12px; width: calc(100% - 24px); } }
 .airport-pointers { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 400ms; }
 .airport-pointers.is-visible { opacity: 1; visibility: visible; }
 .white-rock-pointers.is-visible .transit-poi { pointer-events: auto; cursor: pointer; }
 .transit-poi:hover text, .transit-poi:focus-visible text { fill: #b6eadc; text-decoration: underline; }
-.transit-poi:focus-visible { outline: none; }
+.transit-poi, .transit-poi:focus, .transit-poi:focus-visible { outline: none; -webkit-tap-highlight-color: transparent; }
+.transit-poi > rect { fill: transparent; stroke: none; }
 .transit-poi:focus-visible circle { stroke-width: 4; }
 .airport-pointers circle { fill: rgb(18 49 62 / 30%); stroke: #b6eadc; stroke-width: 2; }
 .airport-pointers .airport-pointer-dot { fill: #b6eadc; stroke: none; }
 .airport-pointers path { fill: none; stroke: #b7dce9; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.white-rock-boundary { pointer-events: none; }
+.white-rock-boundary .white-rock-boundary-shadow { stroke: rgb(12 31 43 / 42%); stroke-width: 6; }
+.white-rock-boundary .white-rock-boundary-line { stroke: #b6eadc; stroke-width: 2.5; stroke-dasharray: 9 8; opacity: 0.9; }
 .airport-pointers text { fill: #f1fbff; font: 500 23px "Segoe UI", sans-serif; paint-order: stroke fill; stroke: rgb(12 31 43 / 80%); stroke-width: 3px; stroke-linejoin: round; }
 .airport-pointers .airport-pointer-number { fill: #b6eadc; font: 600 12px "Segoe UI", sans-serif; letter-spacing: 2px; stroke-width: 2px; }
 @media (prefers-reduced-motion: reduce) { .airport-pointers { transition: none; } }

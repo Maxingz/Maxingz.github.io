@@ -18,14 +18,21 @@
     const hintTitle = document.createElement('strong');
     hintTitle.textContent = 'Explore Maxipolis';
     const hintText = document.createElement('p');
-    hintText.textContent = 'Hover over a district to lift it and see its description. Click on a district to view it.';
-    mapHint.append(hintTitle, hintText);
+    hintText.textContent = 'Hover over a city to lift it and see its description. Click on a city to view it.';
+    const namingNote = document.createElement('p');
+    namingNote.className = 'maxipolis-naming-note';
+    namingNote.textContent = 'Most of my cities are nothing like their real-life counterparts. Their names are not an indicator of their role in the metropolitan region.';
+    mapHint.append(hintTitle, hintText, namingNote);
     stage.append(mapHint);
+    const scrollCue = document.createElement('div');
+    scrollCue.className = 'maxipolis-scroll-cue';
+    scrollCue.innerHTML = '<span>Scroll down to continue</span><span class="scroll-cue-arrow-track" aria-hidden="true"><svg class="scroll-cue-arrow" viewBox="0 0 24 24"><path d="M12 0v17m-6-6 6 6 6-6"/></svg></span>';
+    stage.append(scrollCue);
     slot.append(stage);
     // Boundaries traced from the supplied overview. Coordinates use its 2048 × 1050 frame.
     // Names, descriptions, colours, and pointer positions are editable independently.
     const districts = [
-      { name: 'Inland Communities', description: 'Multiple districts further inland.', color: '#75cf9a', point: [600,300], label: [180,65], path: 'M185 325 L682 231 L983 292 L532 347 Z' },
+      { name: 'Inland Communities', description: 'Multiple cities further inland.', color: '#75cf9a', point: [600,300], label: [180,65], path: 'M185 325 L682 231 L983 292 L532 347 Z' },
       { name: "Abbotsford", description: "Small farming district.", color: '#f8ca6c', point: [1060,335], label: [760,65], path: 'M869 368 L1038 320 L1293 320 L1049 379 Z' },
       { name: "Coquitlam", description: "High land value suburban residential.", color: '#aeb4ff', point: [1140,463], label: [1050,65], path: 'M944 432 L1368 473 L1426 480 L1407 507 L858 474 Z' },
       { name: "Delta", description: "Industrial region to kickstart goods production.", color: '#f3a0ca', point: [1647,295], label: [1630,65], path: 'M1569 264 L1689 273 L1723 308 L1485 308 Z' },
@@ -249,21 +256,50 @@
     // Reference: 1913 × 1112 screenshot, with the horizontal cover crop restored.
     whiteRockPointers.setAttribute('viewBox', '0 0 1976.889 1112');
     whiteRockPointers.setAttribute('role', 'group');
-    whiteRockPointers.setAttribute('aria-label', 'White Rock points of interest: rapid transit rail station, three hotels, and oceanfront park');
+    whiteRockPointers.setAttribute('aria-label', 'White Rock points of interest: rapid transit rail station, three hotels, oceanfront park, and tram line');
     whiteRockPointers.classList.add('airport-pointers', 'white-rock-pointers');
     const poiCircle = (x, y) => `<circle cx="${x}" cy="${y}" r="9"/><circle class="airport-pointer-dot" cx="${x}" cy="${y}" r="2.5"/>`;
     whiteRockPointers.innerHTML = `
+      <g class="white-rock-boundary" aria-label="White Rock city boundary">
+        <path class="white-rock-boundary-shadow" d="M-20 395 C35 383 94 385 142 385 C172 382 196 332 224 330 C251 328 280 327 306 338 C411 384 526 400 651 426 C735 443 809 465 871 482 C919 495 972 514 1015 519 C1095 529 1167 550 1245 560 C1304 570 1362 581 1421 589 C1485 598 1545 608 1603 615 C1683 624 1761 633 1833 641 C1890 647 1948 648 2000 653"/>
+        <path class="white-rock-boundary-line" d="M-20 395 C35 383 94 385 142 385 C172 382 196 332 224 330 C251 328 280 327 306 338 C411 384 526 400 651 426 C735 443 809 465 871 482 C919 495 972 514 1015 519 C1095 529 1167 550 1245 560 C1304 570 1362 581 1421 589 C1485 598 1545 608 1603 615 C1683 624 1761 633 1833 641 C1890 647 1948 648 2000 653"/>
+      </g>
       <g class="transit-poi" role="button" tabindex="0" aria-label="Watch rapid transit rail station clip" transform="translate(240 -16)"><rect x="780" y="319" width="345" height="62" fill="transparent"/>${poiCircle(631, 500)}<path d="M637 493 L754 358 L778 358"/>
         <text class="airport-pointer-number" x="792" y="340">01 / POINT OF INTEREST</text>
         <text x="792" y="369">Rapid transit rail station</text></g>
-      <g transform="translate(200 -32)">${poiCircle(454, 565)}${poiCircle(858, 654)}${poiCircle(344, 747)}
-        <path d="M462 570 L574 635 M849 654 L676 654 M352 744 L574 674"/>
+      <g transform="translate(200 -32)">${poiCircle(454, 565)}${poiCircle(858, 654)}${poiCircle(297, 676)}
+        <path d="M462 570 L574 635 M849 654 L676 654 M306 675 L574 654"/>
         <text class="airport-pointer-number" x="590" y="630">02 / POI</text>
         <text x="590" y="659">Hotels</text></g>
       <g transform="translate(75 -80)">${poiCircle(1482, 974)}<path d="M1479 965 L1390 714 L1366 714"/>
         <text class="airport-pointer-number" x="1352" y="696" text-anchor="end">03 / POINT OF INTEREST</text>
-        <text x="1352" y="725" text-anchor="end">Oceanfront park</text></g>`;
+        <text x="1352" y="725" text-anchor="end">Oceanfront park</text></g>
+      <g transform="translate(0 0)">${poiCircle(1893, 697)}<path d="M1886 691 L1690 470 L1666 470"/>
+        <text class="airport-pointer-number" x="1652" y="452" text-anchor="end">04 / POINT OF INTEREST</text>
+        <text x="1652" y="481" text-anchor="end">Tram line</text></g>`;
     districtViewer.append(whiteRockPointers);
+    const brentwoodPointers = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    brentwoodPointers.setAttribute('viewBox', '0 0 1976.889 1112');
+    brentwoodPointers.setAttribute('role', 'group');
+    brentwoodPointers.setAttribute('aria-label', 'Brentwood points of interest: freight terminal, recycling station, central park, WR tram line, and bus depot');
+    brentwoodPointers.classList.add('airport-pointers', 'brentwood-pointers');
+    brentwoodPointers.innerHTML = `
+      <g>${poiCircle(560, 254)}<path d="M553 261 L470 400 L446 400"/>
+        <text class="airport-pointer-number" x="432" y="382" text-anchor="end">01 / POINT OF INTEREST</text>
+        <text x="432" y="411" text-anchor="end">Freight terminal</text></g>
+      <g>${poiCircle(1220, 219)}<path d="M1213 226 L1115 380 L1091 380"/>
+        <text class="airport-pointer-number" x="1077" y="362" text-anchor="end">02 / POINT OF INTEREST</text>
+        <text x="1077" y="391" text-anchor="end">Recycling station</text></g>
+      <g>${poiCircle(946, 690)}<path d="M953 683 L1050 560 L1074 560"/>
+        <text class="airport-pointer-number" x="1088" y="542">03 / POINT OF INTEREST</text>
+        <text x="1088" y="571">Central park</text></g>
+      <g>${poiCircle(691, 950)}<path d="M684 943 L600 800 L576 800"/>
+        <text class="airport-pointer-number" x="562" y="782" text-anchor="end">04 / POINT OF INTEREST</text>
+        <text x="562" y="811" text-anchor="end">WR tram line</text></g>
+      <g>${poiCircle(1450, 240)}<path d="M1457 247 L1545 360 L1569 360"/>
+        <text class="airport-pointer-number" x="1583" y="342">05 / POINT OF INTEREST</text>
+        <text x="1583" y="371">Bus depot</text></g>`;
+    districtViewer.append(brentwoodPointers);
     const transitPoi = whiteRockPointers.querySelector('.transit-poi');
     transitPoi.addEventListener('click', () => switchTransitView(true));
     transitPoi.addEventListener('keydown', event => {
@@ -278,7 +314,7 @@
     // Four straight-edged sections traced from the supplied Inland Communities reference.
     // Reference viewport: 2468 × 1226, centred over the 16:9 video.
     const districtOneSections = [
-      { name: 'Coastal Communities', description: 'Districts along the coast.', color: '#75cf9a',
+      { name: 'Coastal Communities', description: 'Cities along the coast.', color: '#75cf9a',
         point: [1560, 280], path: 'M680 200 L1068 110 L2405 165 L2425 256 L1435 380 Z' },
       { name: 'Section 02', description: 'High-rise living beside the bay.', color: '#f8ca6c',
         point: [1320, 520], path: 'M1060 390 L1255 337 L1535 409 L1590 529 L1478 606 L1140 606 Z' },
@@ -332,6 +368,9 @@
       const showWhiteRockPointers = districtViewer.open && selectedDistrict === 8 && !viewingTransitStation && districtViewer.classList.contains('is-ready') && !closingViewer;
       whiteRockPointers.classList.toggle('is-visible', showWhiteRockPointers);
       transitPoi.setAttribute('tabindex', showWhiteRockPointers ? '0' : '-1');
+      brentwoodPointers.style.width = width + 'px';
+      brentwoodPointers.style.height = width / ratio + 'px';
+      brentwoodPointers.classList.toggle('is-visible', districtViewer.open && selectedDistrict === 7 && districtViewer.classList.contains('is-ready') && !closingViewer);
       // Both SVG maps have different coordinate systems. Match the main map's
       // actual on-screen label and pin dimensions without moving their anchors.
       const mainWidth = parseFloat(scene.style.width) || scene.clientWidth;
@@ -429,11 +468,13 @@
     function visitDistrict(index) {
       if (!districtClips[index] || districtViewer.open || !stage.classList.contains('show-districts')) return;
       selectedDistrict = index;
-      const infoTemplates = { 10: '#mnk-airport-info', 8: '#white-rock-info' };
+      const infoTemplates = { 10: '#mnk-airport-info', 8: '#white-rock-info', 7: '#brentwood-info', 9: '#surrey-info' };
       const infoTemplate = infoTemplates[index] ? document.querySelector(infoTemplates[index]) : null;
       districtInfo.replaceChildren();
       districtInfo.hidden = !infoTemplate;
       districtInfo.classList.toggle('white-rock-info', index === 8);
+      districtInfo.classList.toggle('brentwood-info', index === 7);
+      districtInfo.classList.toggle('surrey-info', index === 9);
       if (infoTemplate) districtInfo.append(infoTemplate.content.cloneNode(true));
       viewerTitle.textContent = districts[index].name;
       viewerTitle.hidden = index === 0;
@@ -478,7 +519,7 @@
       const expanded = citySection?.querySelector('.project-toggle')?.getAttribute('aria-expanded') !== 'false';
       const naturalHeight = slot.clientWidth * 9 / 16;
       // Reserve the fullscreen hold in document flow rather than covering nearby text.
-      const slotHeight = reducedMotion.matches ? naturalHeight : Math.max(naturalHeight, height) + height;
+      const slotHeight = reducedMotion.matches ? naturalHeight : Math.max(naturalHeight, height) + height * 0.5;
       const desiredHeight = `${slotHeight}px`;
       if (slot.style.height !== desiredHeight) slot.style.height = desiredHeight;
       const rect = slot.getBoundingClientRect();

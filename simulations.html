@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#fffaf5" />
     <title>Simulations — Max Guo</title>
     <link rel="stylesheet" href="styles.css?v=82aceb5842a1" />
-    <link rel="stylesheet" href="simulations.css?v=8e7c1f7b60f6" />
+    <link rel="stylesheet" href="simulations.css?v=1d903e8eefb9" />
     <script src="navigation.js" defer></script>
       <script src="projects.js?v=520d02ed539d" defer></script>
-    <script src="simulations.js?v=258818a064da" defer></script>
+    <script src="simulations.js?v=25faae78c5d1" defer></script>
     <link rel="stylesheet" href="visitor-tracker.css?v=2" />
-    <script src="visitor-tracker.js?v=2" defer></script>
+    <script src="visitor-tracker.js?v=9d7686adb264" defer></script>
   </head>
   <body>
     <header class="site-header" id="site-header">
@@ -134,15 +134,38 @@
     <div class="airport-card-connections"><span>GROUND CONNECTIONS</span><ul><li>Interstate</li><li>Intercity bus</li><li>Rapid transit train</li></ul></div>
   </template>
   <template id="white-rock-info">
-    <div class="airport-card-masthead"><span class="airport-code">WR</span><span class="airport-card-category">MAXIPOLIS<br>COASTAL GUIDE</span><svg style="transform:none" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v1c5 .5 8.5 4 9 9-2-1.5-4-1.5-6 0-2-1.5-6-1.5-8 0-2-1.5-4-1.5-6 0 .5-5 4-8.5 9-9V3a1 1 0 0 1 1-1Z"/><path d="M11 12h2v8h-2zM3 22c2-2 5-3 9-3s7 1 9 3Z"/></g></svg></div>
+    <div class="airport-card-masthead"><span class="airport-code">WR</span><span class="airport-card-category">MAXIPOLIS<br>COASTAL GUIDE</span><svg class="beach-umbrella-icon" style="transform:none;width:34px;height:34px;flex-shrink:0" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-25 20 20)"><path d="M20 18v18" stroke="#d5f5eb" stroke-width="2.2" stroke-linecap="round"/><path d="M3 21C4 11 11 6 20 6S36 11 37 21Q32 17 26 21Q20 17 14 21Q8 17 3 21Z" fill="#b6eadc"/><path d="M3 21C4 11 11 6 20 6C13 10 11 16 14 21Q8 17 3 21Z" fill="#76b6b4"/><path d="M20 6C27 10 29 16 26 21Q32 17 37 21C36 11 29 6 20 6Z" fill="#ccefe5"/><path d="M20 6C13 10 11 16 14 21Q20 17 26 21C29 16 27 10 20 6Z" fill="#a1d5ca"/><path d="M3 21Q8 17 14 21Q20 17 26 21Q32 17 37 21" fill="none" stroke="#538e92" stroke-width="1"/><path d="M20 4v2" stroke="#d5f5eb" stroke-width="1.5" stroke-linecap="round"/></g></svg></div>
     <div class="airport-card-body">
       <span class="airport-card-eyebrow">TOURISM &amp; NIGHTLIFE</span>
       <h3>About White Rock</h3>
       <!-- Edit the White Rock description here. -->
-      <p>White Rock is nothing like its real-life counterpart, a pattern with most of my cities. Their names are not an indicator of their role in the metropolitan region. White Rock was built for tourism, with commercial zones structured around hotels, clubs, and coastal restaurants, resulting in a loud nightlife.</p>
+      <p>White Rock was built for tourism, with commercial zones structured around hotels, clubs, and coastal restaurants, resulting in a loud nightlife.</p>
       <p>Much of White Rock is lined with sandstone-paved promenades, encouraging tourists and citizens to enjoy the waterfront views. There are no residential zones, so multiple rapid transit stations serve the commercial workers commuting into the area.</p>
+      <p>A tram line runs the length of the promenade, giving tourists a way to get around without severely impeding the foot traffic.</p>
     </div>
-    <div class="airport-card-connections"><span>POINTS OF INTEREST</span><ul><li>Hotels</li><li>Oceanfront park</li><li>Rapid transit rail station</li></ul></div>
+    <div class="airport-card-connections"><span>POINTS OF INTEREST</span><ul><li>Hotels</li><li>Oceanfront park</li><li>Rapid transit rail station</li><li>Tram line</li></ul></div>
+  </template>
+  <template id="brentwood-info">
+    <div class="airport-card-masthead"><span class="airport-code">BW</span><span class="airport-card-category">MAXIPOLIS<br>NEIGHBOURHOOD GUIDE</span><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M10 3 2 9v12h5v-6h6v6h5V9z" fill="currentColor"/><path d="M18 11h8v10h-8z" fill="currentColor"/><path d="M20 14h4v7h-4z" fill="#12313e"/></svg></div>
+    <div class="airport-card-body">
+      <span class="airport-card-eyebrow">QUIET SUBURBAN LIVING</span>
+      <h3>About Brentwood</h3>
+      <!-- Edit the Brentwood description here. -->
+      <p>Brentwood is the suburban neighbourhood adjacent to the bustling tourism of White Rock.</p>
+      <p>Set apart from the crowds, it offers wealthy residents a quieter place to live while keeping them close to the area's popular destinations.</p>
+    </div>
+    <div class="airport-card-connections"><span>POINTS OF INTEREST</span><ul><li>Freight terminal</li><li>Recycling station</li><li>Central park</li><li>WR tram line</li><li>Bus depot</li></ul></div>
+  </template>
+  <template id="surrey-info">
+    <div class="airport-card-masthead"><span class="airport-code">SR</span><span class="airport-card-category">MAXIPOLIS<br>INDUSTRIAL GUIDE</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V9l6 4V9l6 4V6h8v15z" fill="currentColor"/><path d="M15 2h3l-1 4h-1z" fill="currentColor"/></svg></div>
+    <div class="airport-card-body">
+      <span class="airport-card-eyebrow">OIL &amp; HEAVY INDUSTRY</span>
+      <h3>About Surrey</h3>
+      <!-- Edit the Surrey description here. -->
+      <p>I had major plans to expand Surrey into a large oil export industry to generate profit for Maxipolis, before the shortcomings of the Cities: Skylines simulation finally caught up to me.</p>
+      <p>The area holds a freight terminal and a boat terminal for industrial exports, along with garbage landfills and disposal solutions for the adjacent cities.</p>
+    </div>
+    <div class="airport-card-connections"><span>POINTS OF INTEREST</span><ul><li>Freight terminal</li><li>Boat terminal</li><li>Landfills &amp; disposal</li></ul></div>
   </template>
 </section>
 <details class="simulation-education" id="cities-education"><summary>Cities: Skylines from an Educational Lens<span class="simulation-description">Building a city has made me think more about how roads, public services, and neighbourhoods fit together. Here are some of the planning decisions and engineering ideas I have explored through Cities: Skylines.</span></summary>

@@ -56,7 +56,7 @@ test('correct password creates a secure session; tampering and expired sessions 
   for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict']) assert.ok(cookie.includes(flag));
   const session = cookie.split(';')[0];
   const view = await worker.fetch(new Request(base, { headers: { Cookie: session } }), env);
-  assert.match(await view.text(), /Unique IPs today/);
+  assert.match(await view.text(), /Unique browser visitors today/);
   const invalid = session.slice(0, -1) + (session.endsWith('a') ? 'b' : 'a');
   assert.match(await (await worker.fetch(new Request(base, { headers: { Cookie: invalid } }), env)).text(), /administrator password/);
   const originalNow = Date.now;
@@ -94,6 +94,7 @@ test('visit migration preserves history, counts page loads and paginates private
     db.prepare('INSERT INTO visitors VALUES (?, ?)').run('historical-id', '2026-01-01');
     db.exec(readFileSync(new URL('./migrations/0002_visit_counts.sql', import.meta.url), 'utf8'));
     db.exec(readFileSync(new URL('./migrations/0003_ip_and_pacific.sql', import.meta.url), 'utf8'));
+    db.exec(readFileSync(new URL('./migrations/0004_browser_visitors.sql', import.meta.url), 'utf8'));
     assert.equal(db.prepare('SELECT visit_count FROM visitors').get().visit_count, 0);
     const { env } = environment();
     env.DB = {
@@ -118,19 +119,37 @@ test('visit migration preserves history, counts page loads and paginates private
     assert.equal(db.prepare('SELECT day FROM daily_visitors_pt').get().day, pacificDay(visitor.last_seen));
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM visitors').get().count, 2);
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM daily_visitors').get().count, 1);
+    const browserA = '00000000-0000-4000-8000-000000000001';
+    const browserB = '00000000-0000-4000-8000-000000000002';
+    const browserTrack = (id, ip, headers = {}) => new Request(base + '/track', {
+      method: 'POST', headers: { Origin: env.SITE_ORIGIN, 'CF-Connecting-IP': ip, ...headers }, body: id
+    });
+    assert.equal((await worker.fetch(browserTrack(browserA, '192.0.2.10'), env)).status, 204);
+    assert.equal((await worker.fetch(browserTrack(browserA, '192.0.2.11'), env)).status, 204);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 1);
+    const browserVisitor = db.prepare('SELECT * FROM browser_visitors').get();
+    assert.equal(browserVisitor.visit_count, 2);
+    assert.equal(browserVisitor.ip_address, '192.0.2.11');
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM daily_browser_visitors').get().count, 1);
+    await worker.fetch(browserTrack(browserB, '192.0.2.11'), env);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 2);
+    assert.equal((await worker.fetch(browserTrack('bad-id', '192.0.2.12'), env)).status, 400);
+    assert.equal((await worker.fetch(browserTrack('x'.repeat(1000), '192.0.2.12'), env)).status, 400);
+    await worker.fetch(browserTrack(browserA, '192.0.2.12', { 'Sec-GPC': '1' }), env);
+    assert.equal(db.prepare('SELECT visit_count FROM browser_visitors WHERE id = ?').get(browserVisitor.id).visit_count, 2);
     const session = (await worker.fetch(login(env.ADMIN_PASSWORD), env)).headers.get('Set-Cookie').split(';')[0];
     const html = await (await worker.fetch(new Request(base, { headers: { Cookie: session } }), env)).text();
-    assert.ok(html.includes(visitor.id));
-    assert.ok(html.includes('192.0.2.9'));
-    assert.ok(html.includes(pacificTime(visitor.last_seen)));
-    assert.match(html, /<td>2<\/td>/);
+    assert.ok(html.includes(browserVisitor.id));
+    assert.ok(html.includes('192.0.2.11'));
+    assert.ok(!html.includes('historical-id'));
+    assert.match(html, /Exclude this browser/);
+    assert.match(html, /<strong>3<\/strong>Page views/);
     const publicHtml = await (await worker.fetch(new Request(base), env)).text();
-    assert.ok(!publicHtml.includes(visitor.id));
-    assert.ok(!publicHtml.includes('192.0.2.9'));
-    for (let i = 0; i < 55; i++) db.prepare('INSERT INTO visitors (id, first_day) VALUES (?, ?)').run(`extra-${i}`, '2026-02-01');
+    assert.ok(!publicHtml.includes(browserVisitor.id));
+    assert.ok(!publicHtml.includes('192.0.2.11'));
+    for (let i = 0; i < 55; i++) db.prepare('INSERT INTO browser_visitors (id, first_seen, last_seen, ip_address) VALUES (?, ?, ?, ?)').run(`extra-${i}`, '2026-02-01', '2026-02-01', '192.0.2.15');
     const secondPage = await (await worker.fetch(new Request(base + '/?page=2', { headers: { Cookie: session } }), env)).text();
     assert.match(secondPage, /Page 2 of 2/);
-    assert.ok(secondPage.includes('historical-id'));
   } finally { db.close(); }
 });
 test('Pacific dates handle midnight and daylight saving boundaries', () => {

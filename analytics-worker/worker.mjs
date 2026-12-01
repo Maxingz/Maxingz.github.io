@@ -55,12 +55,26 @@ export default {
         if (!ip) return response('Missing visitor address', 400);
         const id = await sign(env.IP_HASH_SECRET, ip);
         if (!(await env.TRACK_LIMIT.limit({ key: id })).success) return response('Try later', 429, cors);
+        const reader = request.body?.getReader();
+        let browserId = '';
+        if (reader) while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          browserId += new TextDecoder().decode(value);
+          if (browserId.length > 36) { await reader.cancel(); return response('Invalid visitor ID', 400, cors); }
+        }
+        if (browserId && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(browserId)) return response('Invalid visitor ID', 400, cors);
+        const browserHash = browserId ? await sign(env.IP_HASH_SECRET, 'browser:' + browserId) : null;
         const now = new Date().toISOString();
         const day = now.slice(0, 10);
         await env.DB.batch([
           env.DB.prepare('INSERT INTO visitors (id, first_day, visit_count, last_seen, ip_address, first_seen) VALUES (?, ?, 1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET visit_count = visitors.visit_count + 1, last_seen = excluded.last_seen, ip_address = excluded.ip_address').bind(id, day, now, ip, now),
           env.DB.prepare('INSERT OR IGNORE INTO daily_visitors (day, visitor_id) VALUES (?, ?)').bind(day, id),
-          env.DB.prepare('INSERT OR IGNORE INTO daily_visitors_pt (day, visitor_id) VALUES (?, ?)').bind(pacificDay(now), id)
+          env.DB.prepare('INSERT OR IGNORE INTO daily_visitors_pt (day, visitor_id) VALUES (?, ?)').bind(pacificDay(now), id),
+          ...(browserHash ? [
+            env.DB.prepare('INSERT INTO browser_visitors (id, first_seen, last_seen, ip_address) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET visit_count = browser_visitors.visit_count + 1, last_seen = excluded.last_seen, ip_address = excluded.ip_address').bind(browserHash, now, now, ip),
+            env.DB.prepare('INSERT OR IGNORE INTO daily_browser_visitors (day, visitor_id) VALUES (?, ?)').bind(pacificDay(now), browserHash)
+          ] : [])
         ]);
         return response(null, 204, cors);
       }
@@ -95,15 +109,17 @@ export default {
       }
       if (request.method !== 'GET' || url.pathname !== '/') return response('Not found', 404);
       if (!await authenticated(request, env)) return response(loginPage());
-      const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM visitors').first();
-      const today = await env.DB.prepare('SELECT COUNT(*) AS count FROM daily_visitors_pt WHERE day = ?').bind(pacificDay()).first();
-      const daily = await env.DB.prepare('SELECT day, COUNT(*) AS count FROM daily_visitors_pt GROUP BY day ORDER BY day DESC LIMIT 30').all();
+      const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM browser_visitors').first();
+      const today = await env.DB.prepare('SELECT COUNT(*) AS count FROM daily_browser_visitors WHERE day = ?').bind(pacificDay()).first();
+      const daily = await env.DB.prepare('SELECT day, COUNT(*) AS count FROM daily_browser_visitors GROUP BY day ORDER BY day DESC LIMIT 30').all();
+      const networks = await env.DB.prepare('SELECT COUNT(*) AS count FROM visitors').first();
+      const views = await env.DB.prepare('SELECT COALESCE(SUM(visit_count), 0) AS count FROM browser_visitors').first();
       const pageSize = 50;
       const pageCount = Math.max(1, Math.ceil(total.count / pageSize));
       const requestedPage = Number(url.searchParams.get('page'));
       const page = Number.isSafeInteger(requestedPage) ? Math.min(pageCount, Math.max(1, requestedPage)) : 1;
-      const visitors = await env.DB.prepare('SELECT id, first_day, first_seen, ip_address, visit_count, last_seen FROM visitors ORDER BY first_day DESC, id ASC LIMIT ? OFFSET ?').bind(pageSize, (page - 1) * pageSize).all();
-      return response(dashboardPage(total.count, today.count, daily.results, visitors.results, page, pageCount));
+      const visitors = await env.DB.prepare('SELECT id, first_seen, ip_address, visit_count, last_seen FROM browser_visitors ORDER BY first_seen DESC, id ASC LIMIT ? OFFSET ?').bind(pageSize, (page - 1) * pageSize).all();
+      return response(dashboardPage(total.count, today.count, daily.results, visitors.results, page, pageCount, networks.count, views.count));
     } catch {
       return response('Service temporarily unavailable. Please try again later.', 503);
     }

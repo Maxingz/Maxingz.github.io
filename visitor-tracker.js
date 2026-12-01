@@ -24,8 +24,36 @@
     });
     header.append(logo);
   }
+  const exclusionKey = 'mg-analytics-excluded';
+  // Dashboard links return to the site's origin, where its browser storage lives.
+  const preference = new URLSearchParams(location.search).get('analytics');
+  if (preference === 'exclude' || preference === 'include') {
+    try {
+      localStorage.setItem(exclusionKey, String(preference === 'exclude'));
+      const notice = document.createElement('dialog');
+      const message = document.createElement('p');
+      message.textContent = preference === 'exclude' ? 'This browser is now excluded from visitor tracking.' : 'Visitor tracking is enabled for this browser.';
+      const close = document.createElement('button');
+      close.textContent = 'Close';
+      close.onclick = () => { notice.close(); notice.remove(); };
+      notice.append(message, close);
+      document.body.append(notice);
+      notice.showModal();
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete('analytics');
+      history.replaceState(null, '', cleanUrl);
+    } catch { /* Storage may be disabled. Do not track this visit. */ }
+    return;
+  }
   if (!WORKER_ORIGIN || location.origin !== 'https://maxingz.github.io' ||
       navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
-  // Database uniqueness, not a browser cookie, deduplicates repeat visitors.
-  fetch(WORKER_ORIGIN + '/track', { method: 'POST', credentials: 'omit', keepalive: true }).catch(() => {});
+  try {
+    if (localStorage.getItem(exclusionKey) === 'true') return;
+    let id = localStorage.getItem('mg-visitor-id');
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id || '')) {
+      id = crypto.randomUUID();
+      localStorage.setItem('mg-visitor-id', id);
+    }
+    fetch(WORKER_ORIGIN + '/track', { method: 'POST', body: id, credentials: 'omit', keepalive: true }).catch(() => {});
+  } catch { /* Skip tracking when a persistent browser ID cannot be saved. */ }
 })();
