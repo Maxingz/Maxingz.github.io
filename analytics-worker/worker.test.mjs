@@ -147,6 +147,30 @@ test('visit migration preserves history, counts page loads and paginates private
     const publicHtml = await (await worker.fetch(new Request(base), env)).text();
     assert.ok(!publicHtml.includes(browserVisitor.id));
     assert.ok(!publicHtml.includes('192.0.2.11'));
+    assert.ok(html.includes(`/visitors/${browserVisitor.id}/remove?page=1`));
+    const remove = (cookie = session, origin = base, method = 'POST') => new Request(
+      `${base}/visitors/${browserVisitor.id}/remove?page=2`,
+      { method, headers: { Cookie: cookie, Origin: origin } }
+    );
+    assert.equal((await worker.fetch(remove('', base), env)).status, 401);
+    assert.equal((await worker.fetch(remove(session, 'https://evil.example'), env)).status, 403);
+    assert.equal((await worker.fetch(remove(session, base, 'GET'), env)).status, 405);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 2);
+    // Delete all daily appearances as well as the accumulated page views.
+    db.prepare('INSERT INTO daily_browser_visitors VALUES (?, ?)').run('2026-01-01', browserVisitor.id);
+    const networkCount = db.prepare('SELECT COUNT(*) AS count FROM visitors').get().count;
+    const removed = await worker.fetch(remove(), env);
+    assert.equal(removed.status, 303);
+    assert.equal(removed.headers.get('Location'), '/?page=2');
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 1);
+    assert.equal(db.prepare('SELECT SUM(visit_count) AS count FROM browser_visitors').get().count, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM daily_browser_visitors WHERE visitor_id = ?').get(browserVisitor.id).count, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM visitors').get().count, networkCount);
+    assert.equal((await worker.fetch(remove(), env)).status, 303); // Repeated submission cannot subtract twice.
+    await worker.fetch(browserTrack(browserA, '192.0.2.11'), env);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 2);
+    assert.equal(db.prepare('SELECT visit_count FROM browser_visitors WHERE id = ?').get(browserVisitor.id).visit_count, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM daily_browser_visitors WHERE visitor_id = ?').get(browserVisitor.id).count, 1);
     for (let i = 0; i < 55; i++) db.prepare('INSERT INTO browser_visitors (id, first_seen, last_seen, ip_address) VALUES (?, ?, ?, ?)').run(`extra-${i}`, '2026-02-01', '2026-02-01', '192.0.2.15');
     const secondPage = await (await worker.fetch(new Request(base + '/?page=2', { headers: { Cookie: session } }), env)).text();
     assert.match(secondPage, /Page 2 of 2/);

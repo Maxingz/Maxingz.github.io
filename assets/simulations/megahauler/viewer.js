@@ -148,7 +148,13 @@ async function start() {
       return model;
     };
     const load = async (url) => {
-      const { scene: model } = await unlessStuck((alive) => loader.loadAsync(url, (e) => { alive(e.total > 0 && e.loaded >= e.total); showProgress(e.loaded, e.total); }));
+      // A server that zips files gives the zipped size as the total but counts unzipped bytes, so the website adds the real size: model.glb#bytes
+      const real = +url.split('#')[1];
+      const { scene: model } = await unlessStuck((alive) => loader.loadAsync(url, (e) => {
+        const size = real || e.total, total = e.total || size;
+        alive(size > 0 && e.loaded >= size);
+        showProgress(size && total * Math.min(1, e.loaded / size), total);
+      }));
       return SCREENS ? lightScreens(model) : model;
     };
     const hint = slowHint(renderer);

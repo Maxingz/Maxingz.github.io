@@ -107,6 +107,19 @@ export default {
         const payload = `${Date.now() + 8 * 3600000}.${hex(crypto.getRandomValues(new Uint8Array(16)))}`;
         return response(null, 303, { Location: '/', 'Set-Cookie': cookie(`${payload}.${await sign(env.SESSION_SECRET, payload)}`, 8 * 3600) });
       }
+      const removal = url.pathname.match(/^\/visitors\/([a-f0-9]{64})\/remove$/);
+      if (removal) {
+        if (request.method !== 'POST') return response('Method not allowed', 405);
+        if (origin !== url.origin) return response('Forbidden', 403);
+        if (!await authenticated(request, env)) return response(loginPage('Please sign in to remove a visitor.'), 401);
+        // Atomic deletion resets browser totals and every daily appearance, without blocking a return visit.
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM daily_browser_visitors WHERE visitor_id = ?').bind(removal[1]),
+          env.DB.prepare('DELETE FROM browser_visitors WHERE id = ?').bind(removal[1])
+        ]);
+        const page = Number(url.searchParams.get('page'));
+        return response(null, 303, { Location: Number.isSafeInteger(page) && page > 0 ? `/?page=${page}` : '/' });
+      }
       if (request.method !== 'GET' || url.pathname !== '/') return response('Not found', 404);
       if (!await authenticated(request, env)) return response(loginPage());
       const total = await env.DB.prepare('SELECT COUNT(*) AS count FROM browser_visitors').first();
