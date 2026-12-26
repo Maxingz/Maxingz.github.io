@@ -158,3 +158,44 @@
 
 .district-viewer-title { position: absolute; z-index: 3; top: 1rem; left: 50%; transform: translateX(-50%); margin: 0; max-width: calc(100% - 22rem); color: #fffaf5; font: 600 1.6rem/1.4 "Segoe UI", sans-serif; text-align: center; text-shadow: 0 2px 5px rgb(0 0 0 / 85%); pointer-events: none; }
 @media (max-width: 48rem) { .district-viewer-title { top: 4.5rem; max-width: calc(100% - 2rem); } }
+
+/* MEGAHAULER 3D viewer */
+.project-panel:has(.hangar), .project-panel-inner:has(.hangar) { overflow: visible clip; } /* the ship row is wider than the text, from one browser edge to the other */
+.hangar { margin: 1.5rem 0; scroll-margin-top: 6rem; text-align: center; }
+.has-hangar .hangar-story h4 { display: none; } /* the row already names the ship */
+.hangar-story:focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0.5rem; }
+.hangar [hidden] { display: none; }
+.hangar-stage {
+  position: relative; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none;
+  background:
+    radial-gradient(circle at 12% 28%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 34% 74%, #cfe0ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 57% 16%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 71% 61%, #ffe9d2 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 36%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 23% 91%, #8fa3c4 0 1px, transparent 1.5px), #04060c;
+  background-size: 210px 190px, 260px 230px, 310px 270px, 370px 250px, 290px 330px, 170px 210px, auto;
+}
+.hangar-stage:active { cursor: grabbing; }
+.hangar-ships li:focus { outline: none; }
+.hangar-ships li:focus-visible .hangar-name { outline: 0.1875rem solid var(--accent); outline-offset: 0.25rem; }
+.hangar-ships { position: relative; margin: 0; padding: 0; list-style: none; }
+.hangar-ships li { position: absolute; top: 0; left: 0; will-change: transform; display: grid; grid-template-rows: 1fr auto; place-items: center; height: 100%; padding-block: 1rem; box-sizing: border-box; }
+.hangar-picture { filter: brightness(0.6); background-repeat: no-repeat; transition: filter 0.5s ease; }
+.is-chosen .hangar-picture { filter: none; }
+.hangar-ships .hangar-name { margin-top: 0.5rem; color: #aebbd0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; transition: color 0.5s ease; }
+.hangar-ships .is-chosen .hangar-name { color: #ff9d57; }
+.hangar-ships .hangar-fact, .hangar-ships .hangar-note { display: none; }
+.hangar-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.9rem; }
+.hangar-info { display: grid; flex: 0 1 34rem; align-content: center; min-height: 3.2rem; font-size: 0.85rem; line-height: 1.5; }
+.hangar-info strong { color: var(--text); font-size: 1rem; }
+.hangar-step { flex: none; width: 2.75rem; height: 2.75rem; border: 0.0625rem solid var(--line); border-radius: 50%; background: none; color: var(--accent); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.hangar-step:hover { border-color: var(--accent); }
+.hangar-holder { scroll-margin-top: 6rem; }
+.hangar-holder iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 0.5rem; }
+.hangar-holder iframe.is-filling { position: fixed; inset: 0; z-index: 10000; border-radius: 0; }
+html.hangar-filling { overflow: hidden; }
+.hangar-open { margin-top: 0.9rem; padding: 0.6rem 1.4rem; border: 0; border-radius: 999px; background: var(--accent); color: #28150a; font: inherit; font-weight: 700; cursor: pointer; }
+.hangar-open:hover { background: #f58a45; }
+.hangar-open:focus-visible, .hangar-step:focus-visible { outline: 0.1875rem solid var(--text); outline-offset: 0.1875rem; }
+.hangar-status { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.75rem; }
+@media (max-width: 48rem) { .hangar, .hangar-holder { scroll-margin-top: 8rem; } }
+@media (max-width: 35rem) { .hangar-bar { gap: 0.4rem; } .hangar-info { min-height: 6.4rem; } }
+@media (prefers-reduced-motion: reduce) { .hangar-picture, .hangar-ships .hangar-name { transition: none; } }

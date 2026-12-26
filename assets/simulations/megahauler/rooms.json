@@ -1,0 +1,550 @@
+[
+  {
+    "name": "Living room",
+    "min": [
+      6.25,
+      63.75,
+      3.75
+    ],
+    "max": [
+      13.75,
+      66.25,
+      13.75
+    ],
+    "evidence": [
+      "LargeBlockCouch",
+      "LargeBlockCouchCorner",
+      "LargeBlockInsetEntertainmentCorner",
+      "Jukebox"
+    ],
+    "confidence": "medium",
+    "evidenceBlocks": [
+      {
+        "type": "LargeBlockCouch",
+        "minCell": [
+          5,
+          26,
+          2
+        ],
+        "position": [
+          12.5,
+          65.0,
+          5.0
+        ]
+      },
+      {
+        "type": "LargeBlockCouchCorner",
+        "minCell": [
+          5,
+          26,
+          3
+        ],
+        "position": [
+          12.5,
+          65.0,
+          7.5
+        ]
+      },
+      {
+        "type": "LargeBlockCouch",
+        "minCell": [
+          5,
+          26,
+          4
+        ],
+        "position": [
+          12.5,
+          65.0,
+          10.0
+        ]
+      },
+      {
+        "type": "LargeBlockInsetEntertainmentCorner",
+        "minCell": [
+          3,
+          26,
+          4
+        ],
+        "position": [
+          7.5,
+          65.0,
+          10.0
+        ]
+      },
+      {
+        "type": "Jukebox",
+        "minCell": [
+          4,
+          26,
+          5
+        ],
+        "position": [
+          10.0,
+          65.0,
+          12.5
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  },
+  {
+    "name": "Dining room",
+    "min": [
+      8.75,
+      63.75,
+      -6.25
+    ],
+    "max": [
+      16.25,
+      66.25,
+      -1.25
+    ],
+    "evidence": [
+      "FoodDispenser",
+      "LargeBlockBarCounter",
+      "LargeBlockInsetKitchen",
+      "LargeBlockDeskChairless",
+      "LargeBlockInsetPlantCouch"
+    ],
+    "confidence": "medium",
+    "evidenceBlocks": [
+      {
+        "type": "FoodDispenser",
+        "minCell": [
+          4,
+          26,
+          -2
+        ],
+        "position": [
+          10.0,
+          65.0,
+          -5.0
+        ]
+      },
+      {
+        "type": "LargeBlockBarCounter",
+        "minCell": [
+          6,
+          26,
+          -2
+        ],
+        "position": [
+          15.0,
+          65.0,
+          -5.0
+        ]
+      },
+      {
+        "type": "LargeBlockInsetKitchen",
+        "minCell": [
+          6,
+          26,
+          -1
+        ],
+        "position": [
+          15.0,
+          65.0,
+          -2.5
+        ]
+      },
+      {
+        "type": "LargeBlockDeskChairless",
+        "minCell": [
+          4,
+          26,
+          -1
+        ],
+        "position": [
+          10.0,
+          65.0,
+          -2.5
+        ]
+      },
+      {
+        "type": "LargeBlockInsetPlantCouch",
+        "minCell": [
+          5,
+          26,
+          -1
+        ],
+        "position": [
+          12.5,
+          65.0,
+          -2.5
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  },
+  {
+    "name": "Washroom",
+    "min": [
+      -6.25,
+      63.75,
+      6.25
+    ],
+    "max": [
+      -1.25,
+      66.25,
+      8.75
+    ],
+    "evidence": [
+      "Shower",
+      "LargeBlockBathroomOpen"
+    ],
+    "confidence": "high",
+    "evidenceBlocks": [
+      {
+        "type": "Shower",
+        "minCell": [
+          -2,
+          26,
+          3
+        ],
+        "position": [
+          -5.0,
+          65.0,
+          7.5
+        ]
+      },
+      {
+        "type": "LargeBlockBathroomOpen",
+        "minCell": [
+          -1,
+          26,
+          3
+        ],
+        "position": [
+          -2.5,
+          65.0,
+          7.5
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  },
+  {
+    "name": "Barracks",
+    "min": [
+      -1.25,
+      63.75,
+      6.25
+    ],
+    "max": [
+      6.25,
+      66.25,
+      11.25
+    ],
+    "evidence": [
+      "LargeBlockInsetBed",
+      "LargeBlockLockers"
+    ],
+    "confidence": "high",
+    "evidenceBlocks": [
+      {
+        "type": "LargeBlockInsetBed",
+        "minCell": [
+          0,
+          26,
+          3
+        ],
+        "position": [
+          0.0,
+          65.0,
+          7.5
+        ]
+      },
+      {
+        "type": "LargeBlockInsetBed",
+        "minCell": [
+          0,
+          26,
+          4
+        ],
+        "position": [
+          0.0,
+          65.0,
+          10.0
+        ]
+      },
+      {
+        "type": "LargeBlockInsetBed",
+        "minCell": [
+          2,
+          26,
+          3
+        ],
+        "position": [
+          5.0,
+          65.0,
+          7.5
+        ]
+      },
+      {
+        "type": "LargeBlockInsetBed",
+        "minCell": [
+          2,
+          26,
+          4
+        ],
+        "position": [
+          5.0,
+          65.0,
+          10.0
+        ]
+      },
+      {
+        "type": "LargeBlockLockers",
+        "minCell": [
+          1,
+          26,
+          3
+        ],
+        "position": [
+          2.5,
+          65.0,
+          7.5
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  },
+  {
+    "name": "Laboratory",
+    "min": [
+      -13.75,
+      63.75,
+      -13.75
+    ],
+    "max": [
+      -6.25,
+      66.25,
+      6.25
+    ],
+    "evidence": [
+      "LargeBlockLabDeskMicroscope",
+      "LargeBlockLabDesk",
+      "LargeBlockLabSink",
+      "LabEquipment2",
+      "LabEquipment1",
+      "LargeBlockCryoLabVat",
+      "LargeBlockLabCornerDesk"
+    ],
+    "confidence": "high",
+    "evidenceBlocks": [
+      {
+        "type": "LargeBlockLabDeskMicroscope",
+        "minCell": [
+          -5,
+          26,
+          -4
+        ],
+        "position": [
+          -12.5,
+          65.0,
+          -10.0
+        ]
+      },
+      {
+        "type": "LargeBlockLabDesk",
+        "minCell": [
+          -5,
+          26,
+          -3
+        ],
+        "position": [
+          -12.5,
+          65.0,
+          -7.5
+        ]
+      },
+      {
+        "type": "LargeBlockLabSink",
+        "minCell": [
+          -3,
+          26,
+          -5
+        ],
+        "position": [
+          -7.5,
+          65.0,
+          -12.5
+        ]
+      },
+      {
+        "type": "LabEquipment2",
+        "minCell": [
+          -3,
+          26,
+          -2
+        ],
+        "position": [
+          -7.5,
+          65.0,
+          -3.75
+        ]
+      },
+      {
+        "type": "LabEquipment1",
+        "minCell": [
+          -5,
+          26,
+          1
+        ],
+        "position": [
+          -12.5,
+          65.0,
+          2.5
+        ]
+      },
+      {
+        "type": "LargeBlockCryoLabVat",
+        "minCell": [
+          -3,
+          26,
+          2
+        ],
+        "position": [
+          -7.5,
+          65.0,
+          5.0
+        ]
+      },
+      {
+        "type": "LargeBlockLabCornerDesk",
+        "minCell": [
+          -5,
+          26,
+          -1
+        ],
+        "position": [
+          -12.5,
+          65.0,
+          -2.5
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  },
+  {
+    "name": "Medical bay",
+    "min": [
+      -6.25,
+      68.75,
+      6.25
+    ],
+    "max": [
+      3.75,
+      71.25,
+      13.75
+    ],
+    "evidence": [
+      "LargeMedicalRoom",
+      "MedicalStation",
+      "LargeBlockHalfBed"
+    ],
+    "confidence": "high",
+    "evidenceBlocks": [
+      {
+        "type": "LargeMedicalRoom",
+        "minCell": [
+          -1,
+          28,
+          3
+        ],
+        "position": [
+          -1.25,
+          70.0,
+          8.75
+        ]
+      },
+      {
+        "type": "MedicalStation",
+        "minCell": [
+          -2,
+          28,
+          3
+        ],
+        "position": [
+          -5.0,
+          70.0,
+          7.5
+        ]
+      },
+      {
+        "type": "LargeBlockHalfBed",
+        "minCell": [
+          -1,
+          28,
+          5
+        ],
+        "position": [
+          -2.5,
+          70.0,
+          12.5
+        ]
+      },
+      {
+        "type": "LargeBlockHalfBed",
+        "minCell": [
+          1,
+          28,
+          5
+        ],
+        "position": [
+          2.5,
+          70.0,
+          12.5
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  },
+  {
+    "name": "Control center",
+    "min": [
+      6.25,
+      68.75,
+      -1.25
+    ],
+    "max": [
+      13.75,
+      71.25,
+      1.25
+    ],
+    "evidence": [
+      "LargeBlockCockpit",
+      "LargeBlockConsole"
+    ],
+    "confidence": "high",
+    "evidenceBlocks": [
+      {
+        "type": "LargeBlockCockpit",
+        "minCell": [
+          5,
+          28,
+          0
+        ],
+        "position": [
+          12.5,
+          70.0,
+          0.0
+        ]
+      },
+      {
+        "type": "LargeBlockConsole",
+        "minCell": [
+          3,
+          28,
+          0
+        ],
+        "position": [
+          7.5,
+          70.0,
+          0.0
+        ]
+      }
+    ],
+    "bounds": "Fixture extents in metres, not surveyed walls"
+  }
+]

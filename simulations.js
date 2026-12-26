@@ -689,8 +689,8 @@
     document.addEventListener('visibilitychange', syncOverview);
     citySection?.addEventListener('toggle', syncOverview);
   }
-  document.querySelectorAll('#cities-skylines .simulation-education').forEach(section => section.addEventListener('toggle', () => {
+  document.querySelectorAll('.simulation-education').forEach(section => section.addEventListener('toggle', () => {
     // Re-measure text for line-by-line reveals when hidden content opens.
-    document.querySelector('#cities-skylines')?.dispatchEvent(new Event('toggle'));
+    section.closest('.project-entry')?.dispatchEvent(new Event('toggle'));
   }));
 })();

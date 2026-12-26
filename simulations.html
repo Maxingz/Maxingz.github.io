@@ -6,10 +6,11 @@
     <meta name="theme-color" content="#fffaf5" />
     <title>Simulations — Max Guo</title>
     <link rel="stylesheet" href="styles.css?v=82aceb5842a1" />
-    <link rel="stylesheet" href="simulations.css?v=d8add50c8127" />
+    <link rel="stylesheet" href="simulations.css?v=929cde8a58a2" />
     <script src="navigation.js" defer></script>
       <script src="projects.js?v=520d02ed539d" defer></script>
-    <script src="simulations.js?v=d666799f5e4e" defer></script>
+    <script src="simulations.js?v=f58045423004" defer></script>
+    <script src="hangar.js?v=52e831e28701" defer></script>
     <link rel="stylesheet" href="visitor-tracker.css?v=2" />
     <script src="visitor-tracker.js?v=9d7686adb264" defer></script>
   </head>
@@ -121,7 +122,7 @@
           <section class="maxipolis" aria-labelledby="maxipolis-title">
   <h3 id="maxipolis-title">Welcome to Maxipolis</h3>
   <p>Welcome to one of my most recent builds: a metropolitan region made up of many cities and communities.</p>
-  <video id="maxipolis-overview" muted loop playsinline preload="none" aria-label="Overview of Maxipolis" src="assets/simulations/cities-skylines/Overlook.mp4"></video>
+  <video id="maxipolis-overview" muted loop playsinline preload="none" aria-label="Overview of Maxipolis" src="assets/simulations/cities-skylines/Overlook-web.mp4"></video>
   <template id="mnk-airport-info">
     <div class="airport-card-masthead"><span class="airport-code">MNK</span><span class="airport-card-category">MAXIPOLIS<br>AIRPORT GUIDE</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 16-8-5V4a1 1 0 0 0-2 0v7l-8 5v2l8-3v5l-2 1v1l3-1 3 1v-1l-2-1v-5l8 3z" fill="currentColor"/></svg></div>
     <div class="airport-card-body">
@@ -272,10 +273,8 @@
                 pushes players to develop automated production lines and supply chains, mimicking real-world engineering and logistics challenges.
               </p>
 
+          <details class="simulation-education" id="space-design-process"><summary>Engineering Design Process</summary>
               <figure class="project-figure"><img src="archive/simulators/DesignProcess.png" alt="Design Process Diagram" loading="lazy" decoding="async" /><figcaption>Design Process Diagram</figcaption></figure>
-              <h3>
-                ENGINEERING DESIGN PROCESS
-              </h3>
               <p>
                 Following the 6 development stages can prove very useful when deciding on the next build in space engineers.
               </p>
@@ -343,7 +342,7 @@
                 essential before deployment.
               </p>
 
-              <figure class="project-figure"><img src="archive/simulators/miningship.png" alt="Mining Ship Final Design" loading="lazy" decoding="async" /><figcaption>Mining Ship Final Design</figcaption></figure>
+              <figure class="project-figure"><img src="archive/simulators/miningship.webp" alt="Mining Ship Final Design" loading="lazy" decoding="async" /><figcaption>Mining Ship Final Design</figcaption></figure>
               <h3>
                 Solution
               </h3>
@@ -352,9 +351,9 @@
                 your product, in this case, the mining ship.
               </p>
 
-              <h3>
-                SYSTEMS THINKING
-              </h3>
+          </details>
+
+          <details class="simulation-education" id="space-systems-thinking"><summary>Systems Thinking</summary>
               <p>
                 Space Engineers strongly encourages the use of practicing Systems Thinking, especially when building ships. A successful ship
                 requires the balance of subsystems. Every ship is composed of many core components, including power, propulsion, control, cargo,
@@ -365,6 +364,8 @@
                 via onboard solar panels? What role does the addition of their ship serve in their overall fleet? Only by zooming out can
                 truly effective ships emerge.
               </p>
+          </details>
+
               <h3>
                 PROJECTS
               </h3>
@@ -372,11 +373,28 @@
                 I will showcase some notable personal creations of mine.
               </p>
 
-              <figure class="project-figure"><img src="archive/simulators/megahauler.png" alt="Mega Hauler Ship" loading="lazy" decoding="async" /><figcaption>Mega Hauler Ship</figcaption></figure>
+              <!-- The ships side by side. Choosing one shows its write-up below. A new ship is one more list item and one more write-up: its sheet comes from tools/turntable.js in the viewer folder. -->
+              <div class="hangar" role="region" aria-label="My ships in 3D" hidden>
+                <div class="hangar-stage">
+                <ul class="hangar-ships">
+                <li data-story="space-mega-hauler" data-viewer="assets/simulations/megahauler/index.html?v=73f121bdb109" data-sheet="assets/simulations/megahauler/hangar/megahauler.webp?v=06c401dd7b19" data-cell="520x312" data-metres="210"><span class="hangar-name">MEGA HAULER</span><span class="hangar-fact">Carries about 10,000 tonnes of cargo at 1 g under an Earth-like atmosphere.</span><span class="hangar-note">Downloads about 5 MB on phones or 37 MB on computers, and more inside the crew quarters.</span></li>
+                <li data-story="space-msb-1" data-viewer="assets/simulations/megahauler/msb.html?v=6eb9665a8e16" data-sheet="assets/simulations/megahauler/hangar/msb.webp?v=6aea671af2d9" data-cell="720x297" data-metres="290"><span class="hangar-name">MSB-1</span><span class="hangar-fact">16 industrial refineries and 16 assemblers, providing high processing output.</span><span class="hangar-note">Downloads about 6 MB on phones or 38 MB on computers.</span></li>
+                <li data-story="space-minax" data-viewer="assets/simulations/megahauler/minax.html?v=1e847464cddb" data-sheet="assets/simulations/megahauler/hangar/minax.webp?v=02a7ba1d437f" data-cell="298x184" data-metres="120"><span class="hangar-name">MINAX</span><span class="hangar-fact">178 drills across its front, with refineries and assemblers on board.</span><span class="hangar-note">Downloads about 3 MB on phones or 35 MB on computers.</span></li>
+                </ul>
+                </div>
+                <div class="hangar-bar">
+                  <button class="hangar-step" type="button" aria-label="Previous ship">&#8592;</button>
+                  <div class="hangar-info" aria-live="polite"></div>
+                  <button class="hangar-step" type="button" aria-label="Next ship">&#8594;</button>
+                </div>
+                <button class="hangar-open" type="button" aria-expanded="false">Explore in 3D</button>
+                <div class="hangar-status" role="status"></div>
+              </div>
 
-              <h3>
-                MEGA HAULER
-              </h3>
+          <section class="hangar-story" id="space-mega-hauler">
+              <h4>MEGA HAULER</h4>
+              <figure class="project-figure"><img src="archive/simulators/megahauler.webp" alt="Mega Hauler Ship" loading="lazy" decoding="async" /><figcaption>Mega Hauler Ship</figcaption></figure>
+
               <p>
                 The idea of the MEGAHAULER came to me when I kept finding salvageable ships far from base. I thought to myself,
                 "Wouldn't it be convenient if I had a ship capable of hauling entire wrecks back to base to be salvaged into useful resources?"
@@ -399,17 +417,18 @@
                 allowing the ship to passively align itself with the sun for optimal solar charging.
               </p>
               <p>
-                As a result, the MEGAHAULER boasts great performance. The massive amounts of downward thrust allow MEGAHAULER to carry up
-                to 15000 tonnes under an Earth-like atmosphere.
+                As a result, the MEGAHAULER boasts great performance. The massive amounts of downward thrust allow MEGAHAULER to carry
+                about 10,000 tonnes of cargo at 1 g under an Earth-like atmosphere.
               </p>
 
-              <figure class="project-figure"><img src="archive/simulators/spacebase.png" alt="MSB-1 Orbital Station" loading="lazy" decoding="async" /><figcaption>MSB-1 Orbital Station</figcaption></figure>
-              <h3>
-                MSB-1
-              </h3>
+          </section>
+
+          <section class="hangar-story" id="space-msb-1">
+              <h4>MSB-1</h4>
+              <figure class="project-figure"><img src="archive/simulators/spacebase.webp" alt="MSB-1 Orbital Station" loading="lazy" decoding="async" /><figcaption>MSB-1 Orbital Station</figcaption></figure>
               <p>
                 The MSB-1 (Mining Support Base 1) was created to serve as a dedicated charging and ore processing station,
-                designed specifically to accommodate my large space mining ship (not shown). As such, the base is built to
+                designed specifically to accommodate my large space mining ship (MINAX). As such, the base is built to
                 be entirely self-sustaining.
               </p>
               <p>
@@ -418,7 +437,7 @@
                 ore refining, and part assembly.
               </p>
               <p>
-                MSB-1 boasts 12 industrial refineries and 20 assemblers, providing high processing output. To power this factory,
+                MSB-1 boasts 16 industrial refineries and 16 assemblers, providing high processing output. To power this factory,
                 copious amounts of batteries line the walls of the maintenance bays. The power needed is supported by the two large
                 solar panel fins mounted on rotatable arms that track the sun for optimal energy collection.
               </p>
@@ -432,6 +451,43 @@
                 resource investments, the MSB-1 represents a major milestone upon completion.
 
               </p>
+          </section>
+
+          <section class="hangar-story" id="space-minax">
+              <h4>MINAX</h4>
+              <figure class="project-figure"><img src="archive/simulators/minax.webp" width="2200" height="1238" alt="The MINAX mining ship in space, drawn from its 3D model" loading="lazy" decoding="async" /><figcaption>MINAX Mining Ship</figcaption></figure>
+              <p>
+                The MINAX was created to serve one purpose: to mine large quantities of material to support the construction
+                of future fleets and bases. It is built around its front, where 178 drills form a single wall that cuts a
+                tunnel large enough for the ship to fly through. Conveyors carry everything the drills collect to 17 large
+                cargo containers.
+              </p>
+              <p>
+                The MINAX is not meant to process raw materials, but rather to offload them to bases specializing in
+                material processing, like the MSB-1. Its four assemblers and two refineries are there for repairs during an
+                operation. It also lacks defence systems, which maximizes its use for mining but leaves it reliant on
+                supporting frigates for protection.
+              </p>
+              <p>
+                Getting out of a tunnel matters as much as getting in. The MINAX has 37 large and 25 small hydrogen
+                thrusters, and all the small ones sit between the drills, where they help push the ship back out. It has
+                55.8 MN of thrust for backing out, close to the 64.8 MN it uses to fly forward.
+              </p>
+              <p>
+                Mining operations can be long, so the MINAX has minimalist crew quarters. Because its systems can be
+                automated, it needs a crew of only around four. They share four levels of rooms, including a medical room,
+                four cryo beds, a kitchen, plants and an aquarium. Power comes from 363 batteries, two large reactors, eight
+                hydrogen engines and 22 solar panels. On batteries alone, with everything but the drills running, the ship
+                lasts 2.7 days.
+              </p>
+              <p>
+                The MINAX was designed as a space-only ship, so it must also be built in space. It weighs 5,996 tonnes with
+                no cargo, and its upward thrust can hold only 4,404 tonnes at 1 g, so it can’t hover on an Earth-like
+                planet. For its size, the number of thrusters may seem small, but they were added to counter the
+                gravitational pull of asteroids, not a planet’s. The MINAX is about as massive as it can be: any more, and
+                that pull would reduce its mining efficiency.
+              </p>
+          </section>
               <h3>
                 CONCLUSION
               </h3>

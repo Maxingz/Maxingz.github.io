@@ -1,0 +1,553 @@
+{
+ "views": {
+  "power": {
+   "dir": [
+    0.55,
+    0.5,
+    0.67
+   ],
+   "parts": [
+    {
+     "id": "batteries",
+     "label": "Batteries",
+     "count": 382,
+     "caption": "Banks of batteries fill the lower half of the tower.",
+     "min": [
+      -2.25,
+      -39.75,
+      17.75
+     ],
+     "max": [
+      12.25,
+      -25.25,
+      32.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "engines",
+     "label": "Hydrogen engines",
+     "count": 20,
+     "caption": "20 hydrogen engines turn stored hydrogen into power.",
+     "min": [
+      -17.25,
+      -22.25,
+      -4.75
+     ],
+     "max": [
+      -2.75,
+      -7.75,
+      12.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "reactor",
+     "label": "Large reactor",
+     "count": 1,
+     "caption": "One large reactor sits low in the tower.",
+     "min": [
+      -6.75,
+      -39.25,
+      3.25
+     ],
+     "max": [
+      6.75,
+      -25.75,
+      16.75
+     ],
+     "dir": [
+      -0.85,
+      0.5,
+      0.15
+     ]
+    },
+    {
+     "id": "solar",
+     "label": "Solar panels",
+     "count": 192,
+     "caption": "Each fin carries 96 panels and turns on one rotor to follow the sun.",
+     "min": [
+      50,
+      -37.5,
+      -30
+     ],
+     "max": [
+      126.5,
+      22.5,
+      30
+     ],
+     "dir": [
+      0.7,
+      0.7,
+      0.12
+     ],
+     "fin": {
+      "min": [
+       51.4,
+       -8.75,
+       -37.5
+      ],
+      "max": [
+       126.5,
+       -6.25,
+       37.5
+      ]
+     }
+    }
+   ]
+  },
+  "storage": {
+   "dir": [
+    0.55,
+    0.5,
+    0.67
+   ],
+   "parts": [
+    {
+     "id": "cargo",
+     "label": "Cargo containers",
+     "count": 21,
+     "caption": "Large cargo containers stand in stacks on both sides of the station.",
+     "min": [
+      28.75,
+      -16.25,
+      -1.25
+     ],
+     "max": [
+      46.25,
+      1.25,
+      16.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    }
+   ]
+  },
+  "production": {
+   "dir": [
+    0.55,
+    0.5,
+    0.67
+   ],
+   "parts": [
+    {
+     "id": "refineries",
+     "label": "Refineries",
+     "count": 16,
+     "caption": "16 industrial refineries, with upgrade modules on their sides.",
+     "min": [
+      -11.25,
+      -21.25,
+      -23.75
+     ],
+     "max": [
+      3.75,
+      -1.25,
+      -8.75
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "assemblers",
+     "label": "Assemblers",
+     "count": 16,
+     "caption": "16 industrial assemblers face the refineries.",
+     "min": [
+      -1.25,
+      -21.25,
+      -23.75
+     ],
+     "max": [
+      11.25,
+      -6.25,
+      -8.75
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "modules",
+     "label": "Upgrade modules",
+     "count": 108,
+     "caption": "108 modules raise speed and yield, or cut power use.",
+     "min": [
+      -12.75,
+      -17.75,
+      9.75
+     ],
+     "max": [
+      -2.25,
+      -7.25,
+      22.75
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "repair",
+     "label": "Build and repair",
+     "count": 31,
+     "caption": "31 blocks that build and repair nearby ships.",
+     "min": [
+      11.25,
+      -18.75,
+      -58.75
+     ],
+     "max": [
+      23.75,
+      -3.75,
+      -46.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    }
+   ]
+  },
+  "air": {
+   "dir": [
+    0.55,
+    0.5,
+    0.67
+   ],
+   "parts": [
+    {
+     "id": "generators",
+     "label": "O₂/H₂ generators",
+     "count": 60,
+     "caption": "60 generators turn ice into oxygen and hydrogen.",
+     "min": [
+      -9.75,
+      -52.25,
+      -29.75
+     ],
+     "max": [
+      4.75,
+      -35.25,
+      -15.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "h2",
+     "label": "Hydrogen tanks",
+     "count": 7,
+     "caption": "Seven large tanks hold the station’s hydrogen.",
+     "min": [
+      -8.75,
+      18.75,
+      3.75
+     ],
+     "max": [
+      8.75,
+      36.25,
+      21.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "o2",
+     "label": "Oxygen tanks",
+     "count": 2,
+     "caption": "Two tanks store oxygen for breathing.",
+     "min": [
+      -0.25,
+      -17.75,
+      14.75
+     ],
+     "max": [
+      10.25,
+      -4.75,
+      25.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "vents",
+     "label": "Air vents",
+     "count": 7,
+     "caption": "Seven vents fill the rooms with air.",
+     "min": [
+      0.75,
+      -19.25,
+      18.25
+     ],
+     "max": [
+      9.25,
+      -10.75,
+      26.75
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    },
+    {
+     "id": "medical-room",
+     "label": "Medical room",
+     "count": 1,
+     "caption": "The medical room, on the left side of the station, as seen from the cockpit.",
+     "min": [
+      -43.75,
+      -3.75,
+      1.25
+     ],
+     "max": [
+      -33.75,
+      3.75,
+      11.25
+     ],
+     "dir": [
+      -0.6,
+      0.5,
+      0.62
+     ]
+    },
+    {
+     "id": "refill",
+     "label": "Refill station",
+     "count": 1,
+     "caption": "Refills suits with oxygen, hydrogen and power.",
+     "min": [
+      0.75,
+      -16.75,
+      18.25
+     ],
+     "max": [
+      4.25,
+      -13.25,
+      21.75
+     ],
+     "dir": [
+      -0.87,
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "id": "survival",
+     "label": "Survival kit",
+     "count": 1,
+     "caption": "A backup medical block in the entry hall, behind the control room.",
+     "min": [
+      -3.75,
+      21.25,
+      -8.75
+     ],
+     "max": [
+      3.75,
+      28.75,
+      -1.25
+     ],
+     "dir": [
+      0.55,
+      0.5,
+      0.67
+     ]
+    }
+   ]
+  },
+  "docking": {
+   "dir": [
+    0.55,
+    0.5,
+    0.67
+   ],
+   "parts": [
+    {
+     "id": "ports",
+     "label": "Docking ports",
+     "count": 4,
+     "caption": "Other ships and bases can dock here to refill, recharge and pass items across.",
+     "min": [
+      -4.75,
+      -12.25,
+      -72.25
+     ],
+     "max": [
+      4.75,
+      -2.75,
+      -62.75
+     ],
+     "dir": [
+      0.45,
+      0.4,
+      -0.8
+     ]
+    },
+    {
+     "id": "thrusters",
+     "label": "Large thrusters",
+     "count": 7,
+     "caption": "Seven large hydrogen thrusters, spread around the station and pointing in all six directions. There are only a few because MSB-1 is meant to stay mostly stationary in space, away from the pull of gravity.",
+     "min": [
+      -10.75,
+      -10.75,
+      -63.25
+     ],
+     "max": [
+      10.75,
+      10.75,
+      -41.75
+     ],
+     "dir": [
+      0.5,
+      -0.3,
+      0.8
+     ]
+    }
+   ]
+  },
+  "defence": {
+   "dir": [
+    0.55,
+    0.5,
+    0.67
+   ],
+   "parts": [
+    {
+     "id": "gatling",
+     "label": "Gatling",
+     "count": 14,
+     "caption": "14 Gatling turrets, on the four corners and at the bottom of the tower.",
+     "min": [
+      29,
+      -6,
+      34
+     ],
+     "max": [
+      41,
+      6,
+      46
+     ],
+     "dir": [
+      0.6,
+      0.45,
+      0.65
+     ]
+    },
+    {
+     "id": "missile",
+     "label": "Missile",
+     "count": 20,
+     "caption": "20 missile turrets, at the front and rear, under the side pods and at the bottom of the tower.",
+     "min": [
+      19,
+      -6,
+      44
+     ],
+     "max": [
+      31,
+      6,
+      56
+     ],
+     "dir": [
+      0.5,
+      0.45,
+      0.75
+     ]
+    },
+    {
+     "id": "assault",
+     "label": "Assault cannon",
+     "count": 8,
+     "caption": "Eight assault cannon turrets, four at the front and four at the rear.",
+     "min": [
+      5.5,
+      -8.25,
+      45.5
+     ],
+     "max": [
+      19.5,
+      5.75,
+      59.5
+     ],
+     "dir": [
+      0.45,
+      0.4,
+      0.8
+     ]
+    },
+    {
+     "id": "artillery",
+     "label": "Artillery",
+     "count": 4,
+     "caption": "Four artillery turrets, one under each side pod and two at the bottom of the tower.",
+     "min": [
+      30.5,
+      -42,
+      -7
+     ],
+     "max": [
+      44.5,
+      -28,
+      7
+     ],
+     "dir": [
+      0.75,
+      -0.35,
+      0.55
+     ]
+    },
+    {
+     "id": "control",
+     "label": "Controls",
+     "count": 2,
+     "caption": "Two control panels, one in each side section on the medical level.",
+     "min": [
+      32.5,
+      -5,
+      -7.5
+     ],
+     "max": [
+      42.5,
+      5,
+      2.5
+     ],
+     "dir": [
+      -0.35,
+      0.4,
+      -0.85
+     ]
+    }
+   ]
+  }
+ }
+}

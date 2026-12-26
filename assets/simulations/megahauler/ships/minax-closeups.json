@@ -1,0 +1,436 @@
+{
+ "views": {
+  "mining": {
+   "dir": [
+    0.45,
+    0.35,
+    -1
+   ],
+   "parts": [
+    {
+     "id": "drills",
+     "label": "Drills",
+     "count": 178,
+     "caption": "178 drills cover almost the whole front of the ship.",
+     "min": [
+      -22.25,
+      -7.25,
+      -97.25
+     ],
+     "max": [
+      2.25,
+      37.25,
+      -87.75
+     ],
+     "dir": [
+      0.45,
+      0.35,
+      -1
+     ]
+    }
+   ]
+  },
+  "thrust": {
+   "dir": [
+    0.6,
+    0.4,
+    0.9
+   ],
+   "parts": [
+    {
+     "id": "thrusters",
+     "label": "Main thrusters",
+     "count": 37,
+     "caption": "Large hydrogen thrusters at the rear push the ship forward into the rock.",
+     "min": [
+      -12.25,
+      2.75,
+      0.25
+     ],
+     "max": [
+      12.25,
+      27.25,
+      9.75
+     ],
+     "dir": [
+      0.5,
+      0.35,
+      1
+     ]
+    },
+    {
+     "id": "small",
+     "label": "Reverse thrusters",
+     "count": 25,
+     "caption": "25 small thrusters between the drills push the ship back out.",
+     "min": [
+      -9.75,
+      0.25,
+      -92.25
+     ],
+     "max": [
+      9.75,
+      27.25,
+      -87.75
+     ],
+     "dir": [
+      0.45,
+      0.35,
+      -1
+     ]
+    }
+   ]
+  },
+  "power": {
+   "dir": [
+    0.5,
+    0.7,
+    0.75
+   ],
+   "parts": [
+    {
+     "id": "batteries",
+     "label": "Batteries",
+     "count": 363,
+     "caption": "Most of the 363 batteries fill the block behind the drills.",
+     "min": [
+      -19.75,
+      17.75,
+      -87.25
+     ],
+     "max": [
+      19.75,
+      34.75,
+      -80.25
+     ],
+     "dir": [
+      0.6,
+      0.6,
+      0.9
+     ]
+    },
+    {
+     "id": "reactor",
+     "label": "Reactors",
+     "count": 2,
+     "caption": "Two large reactors sit below the crew quarters.",
+     "min": [
+      -12.25,
+      2.75,
+      -47.25
+     ],
+     "max": [
+      12.25,
+      12.25,
+      -37.75
+     ],
+     "dir": [
+      0.5,
+      0.7,
+      0.75
+     ]
+    },
+    {
+     "id": "engines",
+     "label": "Hydrogen engines",
+     "count": 8,
+     "caption": "8 hydrogen engines turn stored hydrogen into power.",
+     "min": [
+      -12.25,
+      22.75,
+      -34.75
+     ],
+     "max": [
+      12.25,
+      27.25,
+      -27.75
+     ],
+     "dir": [
+      0.5,
+      0.7,
+      0.75
+     ]
+    },
+    {
+     "id": "solar",
+     "label": "Solar panels",
+     "count": 22,
+     "caption": "22 solar panels lie flat along the top of the ship.",
+     "min": [
+      -12.25,
+      30.25,
+      -79.75
+     ],
+     "max": [
+      12.25,
+      34.75,
+      -22.75
+     ],
+     "dir": [
+      0.5,
+      0.9,
+      0.6
+     ]
+    }
+   ]
+  },
+  "storage": {
+   "dir": [
+    0.5,
+    0.7,
+    0.75
+   ],
+   "parts": [
+    {
+     "id": "cargo",
+     "label": "Cargo containers",
+     "count": 17,
+     "caption": "17 large containers sit behind the production hall.",
+     "min": [
+      -12.25,
+      2.75,
+      -24.75
+     ],
+     "max": [
+      12.25,
+      27.25,
+      -7.75
+     ],
+     "dir": [
+      0.5,
+      0.7,
+      0.75
+     ]
+    },
+    {
+     "id": "h2",
+     "label": "Hydrogen tanks",
+     "count": 14,
+     "caption": "14 tanks feed the thrusters and engines.",
+     "min": [
+      -12.25,
+      2.75,
+      -49.75
+     ],
+     "max": [
+      12.25,
+      27.25,
+      -0.25
+     ],
+     "dir": [
+      0.6,
+      0.6,
+      0.9
+     ]
+    },
+    {
+     "id": "ports",
+     "label": "Docking ports",
+     "count": 2,
+     "caption": "One docking port on each side, level with the crew quarters.",
+     "min": [
+      15.25,
+      12.75,
+      -39.75
+     ],
+     "max": [
+      19.75,
+      17.25,
+      -35.25
+     ],
+     "dir": [
+      1,
+      0.35,
+      0.3
+     ]
+    }
+   ]
+  },
+  "production": {
+   "dir": [
+    0.55,
+    0.75,
+    -0.85
+   ],
+   "parts": [
+    {
+     "id": "refineries",
+     "label": "Refineries",
+     "count": 2,
+     "caption": "One refinery is fitted for speed and the other for yield.",
+     "min": [
+      5.25,
+      5.25,
+      -32.25
+     ],
+     "max": [
+      12.25,
+      17.25,
+      -25.25
+     ],
+     "dir": [
+      1,
+      0.25,
+      0.35
+     ]
+    },
+    {
+     "id": "assemblers",
+     "label": "Assemblers",
+     "count": 4,
+     "caption": "Four assemblers, each with three power modules.",
+     "min": [
+      0.25,
+      5.25,
+      -34.75
+     ],
+     "max": [
+      12.25,
+      12.25,
+      -30.25
+     ],
+     "dir": [
+      1,
+      -0.12,
+      0.1
+     ]
+    },
+    {
+     "id": "modules",
+     "label": "Upgrade modules",
+     "count": 20,
+     "caption": "20 modules plug into the refineries and assemblers.",
+     "min": [
+      0.25,
+      5.25,
+      -37.25
+     ],
+     "max": [
+      12.25,
+      17.25,
+      -25.25
+     ],
+     "dir": [
+      1,
+      0.05,
+      0.2
+     ]
+    },
+    {
+     "id": "repair",
+     "label": "Build and repair",
+     "count": 3,
+     "caption": "Three blocks that weld and repair nearby parts by themselves.",
+     "min": [
+      -2.25,
+      17.75,
+      -29.75
+     ],
+     "max": [
+      2.25,
+      24.75,
+      -25.25
+     ],
+     "dir": [
+      1,
+      -0.15,
+      0.2
+     ]
+    }
+   ]
+  },
+  "air": {
+   "dir": [
+    0.5,
+    0.7,
+    0.75
+   ],
+   "parts": [
+    {
+     "id": "generators",
+     "label": "O2/H2 generators",
+     "count": 21,
+     "caption": "21 generators turn ice into oxygen and hydrogen.",
+     "min": [
+      -12.25,
+      20.25,
+      -49.75
+     ],
+     "max": [
+      12.25,
+      27.25,
+      -22.75
+     ],
+     "dir": [
+      0.5,
+      0.7,
+      0.75
+     ]
+    },
+    {
+     "id": "medical-room",
+     "label": "Medical room",
+     "count": 1,
+     "caption": "The medical room is one level above the bridge.",
+     "min": [
+      7.75,
+      17.75,
+      -87.25
+     ],
+     "max": [
+      14.75,
+      22.25,
+      -80.25
+     ],
+     "dir": [
+      -0.6,
+      0.7,
+      0.8
+     ]
+    },
+    {
+     "id": "beds",
+     "label": "Cryo beds",
+     "count": 4,
+     "caption": "Four cryo beds, two on each side of the bridge.",
+     "min": [
+      7.75,
+      12.75,
+      -87.25
+     ],
+     "max": [
+      14.75,
+      17.25,
+      -82.75
+     ],
+     "dir": [
+      0.4,
+      0.7,
+      0.8
+     ]
+    },
+    {
+     "id": "refill",
+     "label": "Refill station",
+     "count": 1,
+     "caption": "Refills suit oxygen, hydrogen and energy beside the cockpit.",
+     "min": [
+      -4.75,
+      12.75,
+      -87.25
+     ],
+     "max": [
+      -0.25,
+      17.25,
+      -82.75
+     ],
+     "dir": [
+      -0.7,
+      0.12,
+      1
+     ]
+    }
+   ]
+  }
+ }
+}

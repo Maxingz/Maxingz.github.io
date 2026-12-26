@@ -1,0 +1,352 @@
+{
+ "solar": {
+  "short": [
+   "Up to 30.72 MW with both fins facing the sun.",
+   "On solar power alone, with everyday systems on, the station gains 20.82 MW.",
+   "On solar power alone, with everything running, it loses 45.91 MW."
+  ],
+  "how": [
+   [
+    "Peak output",
+    "192 panels x 160 kW = 30.72 MW. Each fin is flat and turns on its own rotor, so all 192 can face the sun at once."
+   ],
+   [
+    "At an angle",
+    "output = peak x cosine of the angle to the sun, less any shaded part. The panels work from both sides."
+   ],
+   [
+    "Following the sun",
+    "Each fin turns on one rotor with no angle limits, so it can follow the sun up, over and down. It can’t tilt towards its own ends. When the sun moves that way by an angle, the best it can get is the cosine of that angle."
+   ],
+   [
+    "Everyday systems on",
+    "30.72 MW − 9.90 MW = 20.82 MW. This leaves out refineries, assemblers and all but one O₂/H₂ generator."
+   ],
+   [
+    "Everything on",
+    "30.72 MW − 76.63 MW = −45.91 MW"
+   ]
+  ],
+  "sets": [
+   {
+    "title": "Essential, 2.04 MW",
+    "items": [
+     "Cockpit controls: 3 kW",
+     "Gyroscopes (20): 0.20 MW",
+     "Rotors that turn the solar wings (2): 4 kW",
+     "Gravity generator: 0.57 MW",
+     "Air vents, pumping (7): 0.70 MW",
+     "One O₂/H₂ generator, for breathing air: 0.50 MW",
+     "Medical room, refill station and survival kit (on standby) (3): 19 kW",
+     "Beds (12): 0.4 kW",
+     "Doors (13): 10 kW",
+     "Hydrogen and oxygen tanks (9): 9 kW",
+     "Antennas (2): 20 kW",
+     "Connectors and conveyor sorters (12): 6 kW",
+     "Lights (89): 6 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, everyday, 7.86 MW",
+    "items": [
+     "Build and repair blocks (31): 7.75 MW",
+     "Turrets and their controllers (48): 93 kW",
+     "Screens, cameras, projectors, floodlights and the programmable block (32): 16 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, heavy, 66.73 MW",
+    "items": [
+     "Refineries (16): 24.64 MW",
+     "Assemblers (16): 12.59 MW",
+     "The other O₂/H₂ generators (59): 29.50 MW"
+    ]
+   }
+  ]
+ },
+ "batteries": {
+  "short": [
+   "1,146 MWh in total, fully charged in the blueprint.",
+   "On batteries alone, with non-essential systems off, the station runs for 23.4 days.",
+   "On batteries alone, with everything running, it runs for 15.0 hours."
+  ],
+  "how": [
+   [
+    "Capacity",
+    "382 batteries x 3 MWh = 1,146 MWh"
+   ],
+   [
+    "Essentials only",
+    "1,146 MWh ÷ 2.045 MW = 560.5 hours"
+   ],
+   [
+    "Everything on",
+    "1,146 MWh ÷ 76.631 MW = 15.0 hours"
+   ],
+   [
+    "Can they supply it all?",
+    "Yes. Together they can deliver 4,584 MW, and everything at once needs 76.63 MW."
+   ]
+  ],
+  "sets": [
+   {
+    "title": "Essential, 2.04 MW",
+    "items": [
+     "Cockpit controls: 3 kW",
+     "Gyroscopes (20): 0.20 MW",
+     "Rotors that turn the solar wings (2): 4 kW",
+     "Gravity generator: 0.57 MW",
+     "Air vents, pumping (7): 0.70 MW",
+     "One O₂/H₂ generator, for breathing air: 0.50 MW",
+     "Medical room, refill station and survival kit (on standby) (3): 19 kW",
+     "Beds (12): 0.4 kW",
+     "Doors (13): 10 kW",
+     "Hydrogen and oxygen tanks (9): 9 kW",
+     "Antennas (2): 20 kW",
+     "Connectors and conveyor sorters (12): 6 kW",
+     "Lights (89): 6 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, everyday, 7.86 MW",
+    "items": [
+     "Build and repair blocks (31): 7.75 MW",
+     "Turrets and their controllers (48): 93 kW",
+     "Screens, cameras, projectors, floodlights and the programmable block (32): 16 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, heavy, 66.73 MW",
+    "items": [
+     "Refineries (16): 24.64 MW",
+     "Assemblers (16): 12.59 MW",
+     "The other O₂/H₂ generators (59): 29.50 MW"
+    ]
+   }
+  ]
+ },
+ "engines": {
+  "short": [
+   "5 MW each, 100 MW from all 20.",
+   "At full power each burns 500 L of hydrogen a second.",
+   "That covers the 76.63 MW needed with everything running."
+  ],
+  "how": [
+   [
+    "Power",
+    "20 engines x 5 MW = 100 MW"
+   ],
+   [
+    "Fuel",
+    "power ÷ 0.01 = 5 ÷ 0.01 = 500 L/s each, 10,000 L/s in total. An engine burns less when less power is needed."
+   ],
+   [
+    "On the station’s own hydrogen",
+    "105 million L ÷ 10,000 L/s = 2.9 hours with all 20 at full power"
+   ]
+  ]
+ },
+ "cargo": {
+  "short": [
+   "Each holds 421,875 L, 8.86 million L in all 21.",
+   "One full of ore weighs 1,140 t. Full of platinum ingots, the densest cargo, 8,976 t."
+  ],
+  "how": [
+   [
+    "Volume",
+    "7.5 m x 7.5 m x 7.5 m = 421.875 m³ = 421,875 L"
+   ],
+   [
+    "Weight",
+    "volume ÷ litres per kg"
+   ],
+   [
+    "Any ore",
+    "0.37 L per kg: 1,140 t"
+   ],
+   [
+    "Iron ingots",
+    "0.127 L per kg: 3,322 t"
+   ],
+   [
+    "Steel plates",
+    "3 L for a 20 kg plate: 2,813 t"
+   ],
+   [
+    "Platinum ingots",
+    "0.047 L per kg: 8,976 t"
+   ],
+   [
+    "All 21 containers",
+    "21 x 421,875 L = 8,859,375 L, or 23,944 t of ore"
+   ]
+  ]
+ },
+ "refineries": {
+  "short": [
+   "Together they turn 976 kg of iron ore a second into 847 kg of ingots.",
+   "They use 24.64 MW in total."
+  ],
+  "how": [
+   [
+    "9 with 4 yield modules",
+    "Each: 26 kg of ore a second, 1.40 kg of iron per kg of ore, so 36.4 kg of ingots a second, using 0.56 MW"
+   ],
+   [
+    "7 with 4 speed modules",
+    "Each: 106 kg of ore a second, 0.70 kg of iron per kg of ore, so 74.2 kg of ingots a second, using 2.80 MW"
+   ],
+   [
+    "Speed",
+    "(1.3 + 0.5 for each speed plug) ÷ 0.05 s per kg of iron ore. A module plugs in at two points."
+   ],
+   [
+    "Yield",
+    "0.7 x 1.0905 for each yield plug. The yield modules really do produce more ingot than the ore put in. The game sets no upper limit on yield."
+   ],
+   [
+    "Power",
+    "0.56 MW x (1 + speed bonus) ÷ power efficiency"
+   ]
+  ]
+ },
+ "assemblers": {
+  "short": [
+   "Together they make 30 steel plates a second.",
+   "They use 12.59 MW in total.",
+   "4 of the 16 aren’t connected to the main pipes. The other 12 make 26 a second."
+  ],
+  "how": [
+   [
+    "6 with 3 power modules",
+    "Each: 1 plate a second, using 0.17 MW"
+   ],
+   [
+    "6 with 2 power modules",
+    "Each: 1 plate a second, using 0.25 MW"
+   ],
+   [
+    "2 with 3 speed modules",
+    "Each: 4 plates a second, using 2.24 MW"
+   ],
+   [
+    "2 with 4 speed modules",
+    "Each: 5 plates a second, using 2.80 MW"
+   ],
+   [
+    "Speed",
+    "(1 + 0.5 for each speed plug) ÷ 1 s per plate. A module plugs in at two points."
+   ],
+   [
+    "Power",
+    "0.56 MW x (1 + speed bonus) ÷ power efficiency, which is 1.2228 for each power plug, multiplied together"
+   ],
+   [
+    "Iron needed",
+    "21 kg x 30 = 630 kg a second. The refineries make 847 kg."
+   ]
+  ]
+ },
+ "generators": {
+  "short": [
+   "Each makes 250 L of oxygen and 500 L of hydrogen a second.",
+   "48 are on the main pipes: 12,000 L of oxygen and 24,000 L of hydrogen a second.",
+   "The other 12 connect only to each other, so ice can’t reach them through the pipes and their gas can’t get out.",
+   "At full output all 60 use 30 MW."
+  ],
+  "how": [
+   [
+    "Ice",
+    "25 kg a second for each gas, so 50 kg for one generator making both, and 3,000 kg for all 60"
+   ],
+   [
+    "Oxygen",
+    "25 x 10 L per kg = 250 L/s"
+   ],
+   [
+    "Hydrogen",
+    "25 x 20 L per kg = 500 L/s"
+   ],
+   [
+    "Power",
+    "0.50 MW each while running, 60 x 0.50 MW = 30 MW"
+   ],
+   [
+    "If all were connected",
+    "60 x 250 = 15,000 L of oxygen and 60 x 500 = 30,000 L of hydrogen a second"
+   ],
+   [
+    "On the main pipes",
+    "48 x 250 = 12,000 L of oxygen and 48 x 500 = 24,000 L of hydrogen a second"
+   ],
+   [
+    "Filling the hydrogen tanks",
+    "105 million L ÷ 24,000 L/s = 73 minutes"
+   ]
+  ]
+ },
+ "reactor": {
+  "short": [
+   "300 MW at full power, enough for everything on the station (76.63 MW).",
+   "Running everything would burn about 77 kg of uranium an hour."
+  ],
+  "how": [
+   [
+    "Fuel",
+    "1 kg of uranium ingots gives 1 MWh, so 300 MW burns 300 kg an hour"
+   ],
+   [
+    "Everything on",
+    "76.63 MW for one hour = 76.6 MWh = 76.6 kg"
+   ]
+  ]
+ },
+ "h2": {
+  "short": [
+   "105 million L in 7 tanks, full in the blueprint.",
+   "Enough to run all 20 hydrogen engines at full power for 2.9 hours."
+  ],
+  "how": [
+   [
+    "Capacity",
+    "7 x 15 million L = 105 million L"
+   ],
+   [
+    "Engines at full power",
+    "20 x 500 = 10,000 L/s, so 105,000,000 ÷ 10,000 = 10,500 s"
+   ]
+  ]
+ },
+ "o2": {
+  "short": [
+   "200,000 L in 2 tanks, 40% full in the blueprint.",
+   "They feed the refill station and one air vent, but aren’t connected to the main pipes, so the generators can’t refill them."
+  ],
+  "how": [
+   [
+    "Capacity",
+    "2 x 100,000 L = 200,000 L"
+   ]
+  ]
+ },
+ "thrusters": {
+  "short": [
+   "7.2 MN each. They steer and nudge the station in space.",
+   "Only 1 pushes upward, enough to hold 734 t at 1 g. The station weighs 11,466 t, so it can’t hover on a planet."
+  ],
+  "how": [
+   [
+    "Thrusters pushing each way",
+    "1 up, 2 down, 1 forward, 1 backward, 1 left, 1 right, as seen from the cockpit"
+   ],
+   [
+    "Upward limit",
+    "7,200,000 N ÷ 9.81 m/s² = 734 t"
+   ],
+   [
+    "Fuel",
+    "4,820 L of hydrogen a second each at full power"
+   ]
+  ]
+ }
+}

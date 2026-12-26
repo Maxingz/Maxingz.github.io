@@ -1,0 +1,374 @@
+{
+ "large": {
+  "short": [
+   "The 20 that push upward give 144 MN, all of the ship’s lift.",
+   "At 1 g they can hold up 14,679 t in total. The ship weighs 4,315 t, leaving up to 10,364 t for cargo.",
+   "For a comfortable reserve, plan for about 7,917 t."
+  ],
+  "how": [
+   [
+    "Thrusters pushing each way",
+    "Large: 20 up, 16 down, 8 forward, 8 backward, 8 left, 8 right. Small: 0 up, 0 down, 8 forward, 8 backward, 8 left, 8 right. Directions are as seen from the main cockpit. A thruster pushes away from its flame, so the ones with flames pointing down provide the lift."
+   ],
+   [
+    "Upward thrust",
+    "20 large x 7.2 MN + 0 small x 1.08 MN = 144 MN"
+   ],
+   [
+    "Most it can hold up",
+    "thrust ÷ gravity = 144,000,000 N ÷ 9.81 m/s² = 14,679 t"
+   ],
+   [
+    "Room for cargo",
+    "14,679 t − ship 4,315 t = 10,364 t. The ship’s weight is the sum of the parts in its 6,531 blocks. The blueprint has no items stored."
+   ],
+   [
+    "With a reserve",
+    "At the limit the ship only hovers. Keeping 20% extra thrust for climbing and stopping: 14,679 t ÷ 1.2 − 4,315 t = 7,917 t"
+   ]
+  ]
+ },
+ "small": {
+  "short": [
+   "None of these push upward, so they add nothing to the lifting limit. The large thrusters do all of it.",
+   "They steer: 8.64 MN each way forward, back, left and right."
+  ],
+  "how": [
+   [
+    "Sideways thrust",
+    "8 small x 1.08 MN = 8.64 MN. The large ones add 8 x 7.2 MN = 57.6 MN each way."
+   ],
+   [
+    "Thrusters pushing each way",
+    "Large: 20 up, 16 down, 8 forward, 8 backward, 8 left, 8 right. Small: 0 up, 0 down, 8 forward, 8 backward, 8 left, 8 right. Directions are as seen from the main cockpit. A thruster pushes away from its flame, so the ones with flames pointing down provide the lift."
+   ],
+   [
+    "Upward thrust",
+    "20 large x 7.2 MN + 0 small x 1.08 MN = 144 MN"
+   ],
+   [
+    "Most it can hold up",
+    "thrust ÷ gravity = 144,000,000 N ÷ 9.81 m/s² = 14,679 t"
+   ],
+   [
+    "Room for cargo",
+    "14,679 t − ship 4,315 t = 10,364 t. The ship’s weight is the sum of the parts in its 6,531 blocks. The blueprint has no items stored."
+   ],
+   [
+    "With a reserve",
+    "At the limit the ship only hovers. Keeping 20% extra thrust for climbing and stopping: 14,679 t ÷ 1.2 − 4,315 t = 7,917 t"
+   ]
+  ]
+ },
+ "solar": {
+  "short": [
+   "Up to 4.48 MW with the sun straight above the ring.",
+   "On solar power alone, with everyday systems on, the ship gains 2.22 MW.",
+   "On solar power alone, with everything running, it loses 8.34 MW."
+  ],
+  "how": [
+   [
+    "Peak output",
+    "24 panels x 160 kW + 8 corner panels x 80 kW = 4.48 MW. All of them lie flat, so they can all face the sun at once."
+   ],
+   [
+    "At an angle",
+    "output = peak x cosine of the angle to the sun, less any shaded part. The panels work from both sides."
+   ],
+   [
+    "Everyday systems on",
+    "4.48 MW − 2.26 MW = 2.22 MW. This leaves out refineries, assemblers and all but one O₂/H₂ generator."
+   ],
+   [
+    "Everything on",
+    "4.48 MW − 12.82 MW = −8.34 MW"
+   ]
+  ],
+  "sets": [
+   {
+    "title": "Essential, 1.91 MW",
+    "items": [
+     "Cockpit controls (2): 6 kW",
+     "Gyroscopes (21): 0.21 MW",
+     "Rotors that carry the outer gyroscopes (12): 24 kW",
+     "Gravity generator: 0.57 MW",
+     "Air vents, pumping (5): 0.50 MW",
+     "One O₂/H₂ generator, for breathing air: 0.50 MW",
+     "Medical room and stations (4): 2.3 kW",
+     "Beds and cryo pod (9): 0.3 kW",
+     "Doors (24): 12 kW",
+     "Hydrogen tanks (67): 67 kW",
+     "Radio antenna: 20 kW",
+     "Connectors (4): 4 kW",
+     "Lights (17): 1 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, everyday, 0.35 MW",
+    "items": [
+     "Build and repair block: 0.25 MW",
+     "Turret controllers, cameras and projector (9): 3.3 kW",
+     "Jukeboxes, food and vending machines, screens and decorative lights (40): 94 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, heavy, 10.55 MW",
+    "items": [
+     "Refineries (4): 1.50 MW",
+     "Assemblers (4): 3.56 MW",
+     "The other O₂/H₂ generators (11): 5.50 MW"
+    ]
+   }
+  ]
+ },
+ "batteries": {
+  "short": [
+   "72 MWh in total, fully charged in the blueprint.",
+   "On batteries alone, with non-essential systems off, the ship runs for 37.6 hours.",
+   "On batteries alone, with everything running, it runs for 5.6 hours."
+  ],
+  "how": [
+   [
+    "Capacity",
+    "24 batteries x 3 MWh = 72 MWh"
+   ],
+   [
+    "Essentials only",
+    "72 MWh ÷ 1.914 MW = 37.6 hours"
+   ],
+   [
+    "Everything on",
+    "72 MWh ÷ 12.816 MW = 5.6 hours"
+   ],
+   [
+    "Can they supply it all?",
+    "Yes. Together they can deliver 288 MW, and everything at once needs 12.82 MW."
+   ]
+  ],
+  "sets": [
+   {
+    "title": "Essential, 1.91 MW",
+    "items": [
+     "Cockpit controls (2): 6 kW",
+     "Gyroscopes (21): 0.21 MW",
+     "Rotors that carry the outer gyroscopes (12): 24 kW",
+     "Gravity generator: 0.57 MW",
+     "Air vents, pumping (5): 0.50 MW",
+     "One O₂/H₂ generator, for breathing air: 0.50 MW",
+     "Medical room and stations (4): 2.3 kW",
+     "Beds and cryo pod (9): 0.3 kW",
+     "Doors (24): 12 kW",
+     "Hydrogen tanks (67): 67 kW",
+     "Radio antenna: 20 kW",
+     "Connectors (4): 4 kW",
+     "Lights (17): 1 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, everyday, 0.35 MW",
+    "items": [
+     "Build and repair block: 0.25 MW",
+     "Turret controllers, cameras and projector (9): 3.3 kW",
+     "Jukeboxes, food and vending machines, screens and decorative lights (40): 94 kW"
+    ]
+   },
+   {
+    "title": "Non-essential, heavy, 10.55 MW",
+    "items": [
+     "Refineries (4): 1.50 MW",
+     "Assemblers (4): 3.56 MW",
+     "The other O₂/H₂ generators (11): 5.50 MW"
+    ]
+   }
+  ]
+ },
+ "engines": {
+  "short": [
+   "5 MW each, 20 MW from all 4.",
+   "At full power each burns 500 L of hydrogen a second.",
+   "That covers the 12.82 MW needed with everything running."
+  ],
+  "how": [
+   [
+    "Power",
+    "4 engines x 5 MW = 20 MW"
+   ],
+   [
+    "Fuel",
+    "power ÷ 0.01 = 5 ÷ 0.01 = 500 L/s each, 2,000 L/s in total. An engine burns less when less power is needed."
+   ]
+  ]
+ },
+ "cargo": {
+  "short": [
+   "Holds 421,875 L.",
+   "Full of ore, that is 1,140 t. Full of platinum ingots, the densest cargo, 8,976 t."
+  ],
+  "how": [
+   [
+    "Volume",
+    "7.5 m x 7.5 m x 7.5 m = 421.875 m³ = 421,875 L"
+   ],
+   [
+    "Weight",
+    "volume ÷ litres per kg"
+   ],
+   [
+    "Any ore",
+    "0.37 L per kg: 1,140 t"
+   ],
+   [
+    "Iron ingots",
+    "0.127 L per kg: 3,322 t"
+   ],
+   [
+    "Steel plates",
+    "3 L for a 20 kg plate: 2,813 t"
+   ],
+   [
+    "Platinum ingots",
+    "0.047 L per kg: 8,976 t"
+   ],
+   [
+    "Can the ship lift it?",
+    "Yes, even full of platinum ingots, at 1 g (limit 10,364 t)."
+   ]
+  ]
+ },
+ "tanks": {
+  "short": [
+   "1,005 million L in 67 tanks, full in the blueprint.",
+   "Enough to hover empty at 1 g for 9.9 hours, or run every upward thruster at full for 2.9 hours.",
+   "On the 4 hydrogen engines alone, 5.8 days."
+  ],
+  "how": [
+   [
+    "Capacity",
+    "67 x 15 million L = 1,005 million L"
+   ],
+   [
+    "Thruster fuel",
+    "7.5 MW ÷ 0.001556 MJ per L = 4,820 L/s for each large thruster at full"
+   ],
+   [
+    "Every upward thruster at full",
+    "20 x 4,820 = 96,401 L/s, so 1,005,000,000 ÷ 96,401 = 10,425 s"
+   ],
+   [
+    "Hovering empty",
+    "The ship needs 29.4% of its lift (4,315 t of 14,679 t), so 28,339 L/s. A loaded ship burns more."
+   ],
+   [
+    "Engines alone",
+    "4 x 500 = 2,000 L/s at full power"
+   ]
+  ]
+ },
+ "connectors": {
+  "short": [
+   "Other ships and bases can dock here to refill, recharge and pass items across."
+  ],
+  "how": []
+ },
+ "refineries": {
+  "short": [
+   "Together they turn 104 kg of iron ore a second into 122 kg of ingots.",
+   "They use 1.50 MW in total."
+  ],
+  "how": [
+   [
+    "Modules",
+    "Each has 3 yield modules and 1 power module. A module plugs in at two points, and each point multiplies yield by 1.0905 or power efficiency by 1.2228."
+   ],
+   [
+    "Speed",
+    "1.3 ÷ 0.05 s per kg = 26 kg of iron ore a second each"
+   ],
+   [
+    "Yield",
+    "0.7 x 1.0905⁶ = 1.177 kg of iron per kg of ore"
+   ],
+   [
+    "More metal than ore?",
+    "Yes. The yield modules really do produce more ingot than the ore put in. The game sets no upper limit on yield."
+   ],
+   [
+    "Power",
+    "0.56 MW ÷ 1.2228² = 0.37 MW each"
+   ],
+   [
+    "Slow example",
+    "Platinum takes 3 s per kg of ore, so all 4 make 52.5 kg of platinum an hour."
+   ]
+  ]
+ },
+ "assemblers": {
+  "short": [
+   "Together they make 9 steel plates a second.",
+   "They use 3.56 MW in total."
+  ],
+  "how": [
+   [
+    "Modules",
+    "Each speed module adds 100% of the base speed. Each power module multiplies power efficiency by 1.495."
+   ],
+   [
+    "Assembler 1",
+    "2 speed, 1 power: 3 plates a second, 1.12 MW"
+   ],
+   [
+    "Assembler 2",
+    "2 speed, 1 power: 3 plates a second, 1.12 MW"
+   ],
+   [
+    "Assembler 3",
+    "1 speed, 1 power: 2 plates a second, 0.75 MW"
+   ],
+   [
+    "Assembler 4",
+    "0 speed, 0 power: 1 plate a second, 0.56 MW"
+   ],
+   [
+    "Speed",
+    "(1 + speed bonus) ÷ 1 s per plate"
+   ],
+   [
+    "Power",
+    "0.56 MW x (1 + speed bonus) ÷ power efficiency"
+   ],
+   [
+    "Iron needed",
+    "21 kg per plate, 189 kg a second for all 4. That is more than the refineries’ 122 kg, so stock runs down at full speed."
+   ]
+  ]
+ },
+ "generators": {
+  "short": [
+   "Each makes 250 L of oxygen and 500 L of hydrogen a second.",
+   "All 12: 3,000 L of oxygen and 6,000 L of hydrogen a second.",
+   "At full output they use 6 MW."
+  ],
+  "how": [
+   [
+    "Ice",
+    "25 kg a second for each gas, so 50 kg for one generator making both, and 600 kg for all 12"
+   ],
+   [
+    "Oxygen",
+    "25 x 10 L per kg = 250 L/s"
+   ],
+   [
+    "Hydrogen",
+    "25 x 20 L per kg = 500 L/s"
+   ],
+   [
+    "Power",
+    "0.50 MW each while running, 12 x 0.50 MW = 6 MW"
+   ],
+   [
+    "Against the thrusters",
+    "Hovering empty burns 28,339 L of hydrogen a second, far more than the generators make, so the tanks do the work."
+   ]
+  ]
+ }
+}
