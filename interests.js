@@ -244,6 +244,7 @@
       toss(ghost, bounds.left + bounds.width / 2, bounds.top, -240, -100); clearRating(); animate(); card.focus();
     }
   });
+  const intro = document.querySelector('.interests-heading');
   const hintButton = document.querySelector('.happiness-hint-button');
   const hints = document.querySelector('.happiness-hints');
   const hintCards = [...hints.querySelectorAll('.happiness-hint')];
@@ -268,6 +269,8 @@
   station.append(pointers);
   const hintTargets = [document.querySelector('#happiness-title'), slider, scene.querySelector('.happiness-target-hint')];
   function updateHintPointers() {
+    // Make room above the seesaw so the hints don't cover the intro.
+    intro.style.marginBottom = hints.hidden ? '' : `${hints.offsetHeight + 32}px`;
     if (hints.hidden) return;
     const bounds = station.getBoundingClientRect();
     const headerBottom = header?.getBoundingClientRect().bottom || 0;

@@ -106,7 +106,6 @@ a {
   color: var(--text);
   font-size: 0.88rem;
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .section-index-nav a:hover,
@@ -164,6 +163,12 @@ a {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
+}
+
+/* Keep the closed tab inside the page margin so it doesn't cover text on smaller screens. */
+@media (max-width: 71.25rem) {
+  .section-index-sidebar.is-collapsed { width: 1rem; }
+  .section-index-sidebar.is-collapsed .section-index-toggle { flex-basis: 1rem; }
 }
 
 .header-inner {
