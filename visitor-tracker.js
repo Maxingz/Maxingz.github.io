@@ -54,6 +54,35 @@
       id = crypto.randomUUID();
       localStorage.setItem('mg-visitor-id', id);
     }
-    fetch(WORKER_ORIGIN + '/track', { method: 'POST', body: id, credentials: 'omit', keepalive: true }).catch(() => {});
+    const endpoint = new URL('/track', WORKER_ORIGIN);
+    endpoint.searchParams.set('view', crypto.randomUUID());
+    endpoint.searchParams.set('path', location.pathname);
+    const options = { method: 'POST', body: id, credentials: 'omit', keepalive: true };
+    fetch(endpoint.href, options).catch(() => {});
+
+    let visibleSince = document.hidden ? null : performance.now();
+    let elapsed = 0;
+    function report() {
+      if (visibleSince === null) return;
+      const now = performance.now();
+      elapsed += now - visibleSince;
+      visibleSince = now;
+      try {
+        if (localStorage.getItem(exclusionKey) === 'true') return;
+        endpoint.searchParams.set('ms', Math.round(elapsed));
+        fetch(endpoint.href, options).catch(() => {});
+      } catch { /* Storage access may have been revoked. */ }
+    }
+    function pause() {
+      report();
+      visibleSince = null;
+    }
+    function resume() {
+      if (!document.hidden && visibleSince === null) visibleSince = performance.now();
+    }
+    document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', resume);
+    setInterval(report, 15000);
   } catch { /* Skip tracking when a persistent browser ID cannot be saved. */ }
 })();

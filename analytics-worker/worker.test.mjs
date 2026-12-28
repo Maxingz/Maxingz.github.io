@@ -95,6 +95,7 @@ test('visit migration preserves history, counts page loads and paginates private
     db.exec(readFileSync(new URL('./migrations/0002_visit_counts.sql', import.meta.url), 'utf8'));
     db.exec(readFileSync(new URL('./migrations/0003_ip_and_pacific.sql', import.meta.url), 'utf8'));
     db.exec(readFileSync(new URL('./migrations/0004_browser_visitors.sql', import.meta.url), 'utf8'));
+    db.exec(readFileSync(new URL('./migrations/0005_page_views.sql', import.meta.url), 'utf8'));
     assert.equal(db.prepare('SELECT visit_count FROM visitors').get().visit_count, 0);
     const { env } = environment();
     env.DB = {
@@ -124,11 +125,23 @@ test('visit migration preserves history, counts page loads and paginates private
     const browserTrack = (id, ip, headers = {}) => new Request(base + '/track', {
       method: 'POST', headers: { Origin: env.SITE_ORIGIN, 'CF-Connecting-IP': ip, ...headers }, body: id
     });
-    assert.equal((await worker.fetch(browserTrack(browserA, '192.0.2.10'), env)).status, 204);
+    const viewUrl = base + '/track?view=' + browserB + '&path=/projects.html';
+    const send = suffix => worker.fetch(new Request(viewUrl + suffix, browserTrack(browserA, '192.0.2.10')), env);
+    assert.equal((await send('')).status, 204);
+    const opened = '2025-01-01T00:00:00.000Z';
+    db.prepare('UPDATE browser_visitors SET first_seen = ?, last_seen = ?').run(opened, opened);
+    assert.equal((await send('&ms=65000')).status, 204);
+    const timestamps = db.prepare('SELECT first_seen, last_seen FROM browser_visitors');
+    const reported = timestamps.get();
+    assert.equal(reported.first_seen, opened);
+    assert.ok(reported.last_seen > opened);
+    await send('&ms=15000');
+    assert.deepEqual(timestamps.get(), reported);
     assert.equal((await worker.fetch(browserTrack(browserA, '192.0.2.11'), env)).status, 204);
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 1);
     const browserVisitor = db.prepare('SELECT * FROM browser_visitors').get();
     assert.equal(browserVisitor.visit_count, 2);
+    assert.equal(browserVisitor.first_seen, opened);
     assert.equal(browserVisitor.ip_address, '192.0.2.11');
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM daily_browser_visitors').get().count, 1);
     await worker.fetch(browserTrack(browserB, '192.0.2.11'), env);
@@ -140,6 +153,12 @@ test('visit migration preserves history, counts page loads and paginates private
     const session = (await worker.fetch(login(env.ADMIN_PASSWORD), env)).headers.get('Set-Cookie').split(';')[0];
     const html = await (await worker.fetch(new Request(base, { headers: { Cookie: session } }), env)).text();
     assert.ok(html.includes(browserVisitor.id));
+    assert.match(html, /Same IP · 1 other ID</);
+    const detail = base + '/visitors/' + browserVisitor.id;
+    assert.ok(!(await (await worker.fetch(new Request(detail), env)).text()).includes('/projects.html'));
+    const history = await (await worker.fetch(new Request(detail, { headers: { Cookie: session } }), env)).text();
+    assert.match(history, /projects\.html/);
+    assert.match(history, /1m 5s/);
     assert.ok(html.includes('192.0.2.11'));
     assert.ok(!html.includes('historical-id'));
     assert.match(html, /Exclude this browser/);
@@ -161,6 +180,7 @@ test('visit migration preserves history, counts page loads and paginates private
     const networkCount = db.prepare('SELECT COUNT(*) AS count FROM visitors').get().count;
     const removed = await worker.fetch(remove(), env);
     assert.equal(removed.status, 303);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM page_views').get().count, 0);
     assert.equal(removed.headers.get('Location'), '/?page=2');
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM browser_visitors').get().count, 1);
     assert.equal(db.prepare('SELECT SUM(visit_count) AS count FROM browser_visitors').get().count, 1);
@@ -172,8 +192,14 @@ test('visit migration preserves history, counts page loads and paginates private
     assert.equal(db.prepare('SELECT visit_count FROM browser_visitors WHERE id = ?').get(browserVisitor.id).visit_count, 1);
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM daily_browser_visitors WHERE visitor_id = ?').get(browserVisitor.id).count, 1);
     for (let i = 0; i < 55; i++) db.prepare('INSERT INTO browser_visitors (id, first_seen, last_seen, ip_address) VALUES (?, ?, ?, ?)').run(`extra-${i}`, '2026-02-01', '2026-02-01', '192.0.2.15');
+    const changeIp = db.prepare('UPDATE browser_visitors SET ip_address = ? WHERE id = ?');
+    changeIp.run('2001:db8::1', 'extra-0');
+    changeIp.run('2001:0DB8:0:0:0:0:0:2', 'extra-9');
+    changeIp.run('2001:db8:0:1::2', 'extra-8');
     const secondPage = await (await worker.fetch(new Request(base + '/?page=2', { headers: { Cookie: session } }), env)).text();
     assert.match(secondPage, /Page 2 of 2/);
+    assert.match(secondPage, /Shared IPv6 \/64 · 1 other ID<\/summary>\s*<a href="\/visitors\/extra-0"/);
+    assert.equal(secondPage.match(/Shared IPv6 \/64/g).length, 1);
   } finally { db.close(); }
 });
 test('Pacific dates handle midnight and daylight saving boundaries', () => {
