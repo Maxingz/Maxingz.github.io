@@ -185,7 +185,7 @@ async function start() {
       descriptions,
       load(params.get('model') || fileFor('model')),
       root.dataset.activity && unlessStuck(async () => {
-        const { activityFor } = await import('./action.js?v=347c9830c042');
+        const { activityFor } = await import('./action.js?v=272f2e4a1e3c');
         return activityFor(root.dataset.activity);
       }).catch(error => { console.warn('Action unavailable', error); return null; })
     ]);

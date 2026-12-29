@@ -13,7 +13,8 @@ export async function activityFor(id) {
       import('./mining-cycle.js?v=936ca44ecd4e'), import('./timeline.js?v=9438df831cab'), import('./earth.js?v=73e392d05825')
     ]);
     movie = { ...timing, ...cycle, startingDepth: ground.startingDepth, horizon: ground.horizon, duration: timing.period };
-  }
+  } else if (id === 'major') movie = await import('./dogfight.js?v=1ae8ad119146');
+  else if (id === 'punk') movie = await import('./flight.js?v=d7d8d1ae49cf');
   else return null;
   return options => createPlayer(id, movie, options);
 }

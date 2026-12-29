@@ -1,0 +1,305 @@
+{
+ "deckports": {
+  "short": [
+   "The four ports are 10 m apart, with 30 m between the first and last.",
+   "All four connect to the main conveyor network."
+  ],
+  "how": [
+   [
+    "Spacing",
+    "The centres are four large grid cells apart. Each cell measures 2.5 m."
+   ],
+   [
+    "Span",
+    "Three gaps × 10 m = 30 m."
+   ]
+  ]
+ },
+ "under": {
+  "short": [
+   "The lower connector shares a conveyor network with the four on the flight deck."
+  ],
+  "how": []
+ },
+ "plates": {
+  "short": [
+   "The two plates sit 5 m apart, centre to centre."
+  ],
+  "how": [
+   [
+    "Spacing",
+    "Two large grid cells × 2.5 m = 5 m."
+   ]
+  ]
+ },
+ "atmo": {
+  "short": [
+   "At full atmospheric efficiency the ten thrusters produce 26 MN of lift and draw 67 MW.",
+   "Eight small hydrogen thrusters can add 8.64 MN of lift."
+  ],
+  "how": [
+   [
+    "Atmospheric lift",
+    "10 × 2.6 MN = 26 MN at the maximum air density rating. In a vacuum this drops to zero."
+   ],
+   [
+    "Electrical demand",
+    "10 × 6.7 MW = 67 MW at full power."
+   ],
+   [
+    "Combined lift",
+    "26 MN + 8 × 1.08 MN = 34.64 MN. At 1 g this can support about 3,531 tonnes, including the ship itself."
+   ]
+  ]
+ },
+ "main": {
+  "short": [
+   "The large pair delivers 14.4 MN of forward thrust. The two smaller units at the stern bring that to 16.56 MN."
+  ],
+  "how": [
+   [
+    "Forward thrust",
+    "2 × 7.2 MN + 2 × 1.08 MN = 16.56 MN."
+   ],
+   [
+    "Hydrogen at full thrust",
+    "Each large thruster uses about 4,820 L/s. The pair uses about 9,640 L/s."
+   ]
+  ]
+ },
+ "small": {
+  "short": [
+   "Each small thruster produces 1.08 MN at full power.",
+   "Seven provide reverse thrust, giving 7.56 MN for braking."
+  ],
+  "how": [
+   [
+    "Directions of thrust",
+    "8 up, 6 down, 2 forward, 7 backward, 6 left and 6 right."
+   ],
+   [
+    "Braking",
+    "7 × 1.08 MN = 7.56 MN."
+   ],
+   [
+    "Hydrogen",
+    "One small thruster at full power uses about 803 L/s."
+   ]
+  ]
+ },
+ "solar": {
+  "short": [
+   "The six panels can produce 960 kW together in direct sunlight."
+  ],
+  "how": [
+   [
+    "Peak power",
+    "6 × 160 kW = 960 kW when the sun is perpendicular to the panels and nothing casts a shadow."
+   ]
+  ]
+ },
+ "batteries": {
+  "short": [
+   "All 35 batteries are fully charged in the blueprint, storing 105 MWh.",
+   "At full draw the ten atmospheric thrusters alone would drain them in about 94 minutes."
+  ],
+  "how": [
+   [
+    "Capacity",
+    "35 × 3 MWh = 105 MWh."
+   ],
+   [
+    "Maximum output",
+    "35 × 12 MW = 420 MW."
+   ],
+   [
+    "Atmospheric thrusters alone",
+    "105 MWh ÷ 67 MW × 60 ≈ 94 minutes with no other loads or charging."
+   ]
+  ]
+ },
+ "engines": {
+  "short": [
+   "The four engines supply up to 20 MW.",
+   "Together they burn 2,000 L of hydrogen a second at full load."
+  ],
+  "how": [
+   [
+    "Power",
+    "4 × 5 MW = 20 MW."
+   ],
+   [
+    "Hydrogen",
+    "Each engine draws 500 L/s at full power. Four use 4 × 500 = 2,000 L/s."
+   ]
+  ]
+ },
+ "cargo": {
+  "short": [
+   "The large container holds 421,875 L at standard inventory size.",
+   "All 42 containers hold 1,062,500 L together."
+  ],
+  "how": [
+   [
+    "Large container",
+    "7.5 m × 7.5 m × 7.5 m = 421.875 m³, or 421,875 L."
+   ],
+   [
+    "Combined capacity",
+    "421,875 L + 41 × 15,625 L = 1,062,500 L."
+   ]
+  ]
+ },
+ "smallcargo": {
+  "short": [
+   "Each small container holds 15,625 L at standard inventory size. All 41 hold 640,625 L."
+  ],
+  "how": [
+   [
+    "One container",
+    "2.5 m × 2.5 m × 2.5 m = 15.625 m³."
+   ],
+   [
+    "Combined capacity",
+    "41 × 15,625 L = 640,625 L."
+   ]
+  ]
+ },
+ "h2": {
+  "short": [
+   "The tanks hold 30 million litres and are full in the blueprint.",
+   "That supply alone would run all four engines at full power for 4 hours and 10 minutes."
+  ],
+  "how": [
+   [
+    "Storage",
+    "2 × 15,000,000 L = 30,000,000 L."
+   ],
+   [
+    "Engines only",
+    "30,000,000 L ÷ 2,000 L/s = 15,000 s, with the thrusters off and no refilling."
+   ]
+  ]
+ },
+ "o2": {
+  "short": [
+   "The four oxygen tanks hold 400,000 L and are full in the blueprint."
+  ],
+  "how": [
+   [
+    "Storage",
+    "4 × 100,000 L = 400,000 L."
+   ]
+  ]
+ },
+ "refinery": {
+  "short": [
+   "At standard speed the refinery processes 26 kg of iron ore a second. Its four yield modules raise iron output to about 36.4 kg/s."
+  ],
+  "how": [
+   [
+    "Processing speed",
+    "1.3 ÷ 0.05 seconds per kg of iron ore = 26 kg/s."
+   ],
+   [
+    "Yield",
+    "Four modules have eight connections. Each multiplies yield by 1.0905, so the game gives about twice the base output."
+   ],
+   [
+    "Iron ingots",
+    "26 × 0.7 × 2 = 36.4 kg/s."
+   ]
+  ]
+ },
+ "assemblers": {
+  "short": [
+   "At standard speed both assemblers together can make two steel plates a second.",
+   "They draw 1.12 MW together while working."
+  ],
+  "how": [
+   [
+    "Production",
+    "Two assemblers × one plate each per second = two plates per second."
+   ],
+   [
+    "Power",
+    "2 × 0.56 MW = 1.12 MW."
+   ]
+  ]
+ },
+ "modules": {
+  "short": [
+   "All eight modules touch a machine at both connection points."
+  ],
+  "how": [
+   [
+    "Refinery",
+    "4 modules × 2 connection points = 8."
+   ],
+   [
+    "Assemblers",
+    "2 modules × 2 connections on each assembler = 8 more across both machines."
+   ]
+  ]
+ },
+ "generators": {
+  "short": [
+   "At full output, the ten generators can produce 5,000 L/s of hydrogen or 2,500 L/s of oxygen.",
+   "Together they draw 5 MW."
+  ],
+  "how": [
+   [
+    "Hydrogen",
+    "10 × 25 kg of ice per second × 20 L/kg = 5,000 L/s."
+   ],
+   [
+    "Oxygen",
+    "10 × 25 kg of ice per second × 10 L/kg = 2,500 L/s."
+   ],
+   [
+    "Power",
+    "10 × 0.5 MW = 5 MW."
+   ]
+  ]
+ },
+ "vent": {
+  "short": [
+   "The vent can move up to 300 L of air a second. It draws 100 kW while pumping."
+  ],
+  "how": []
+ },
+ "medical": {
+  "short": [
+   "The medical room spans four grid cells on the lower deck."
+  ],
+  "how": [
+   [
+    "Floor area",
+    "Two cells by two cells at 2.5 m each gives a 5 m × 5 m footprint."
+   ]
+  ]
+ },
+ "refill": {
+  "short": [
+   "This station sits one grid cell away from the aquarium."
+  ],
+  "how": []
+ },
+ "inside": {
+  "short": [
+   "Four of the eight interior turrets are forward of the refinery."
+  ],
+  "how": []
+ },
+ "upper": {
+  "short": [
+   "The two aft pairs sit 20 m apart along the walkways."
+  ],
+  "how": [
+   [
+    "Spacing",
+    "22.5 m − 2.5 m = 20 m between the pairs."
+   ]
+  ]
+ }
+}

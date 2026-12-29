@@ -1,0 +1,562 @@
+{
+ "views": {
+  "thrust": {
+   "dir": [
+    0.7,
+    0.4,
+    1
+   ],
+   "parts": [
+    {
+     "id": "large",
+     "label": "Large thrusters",
+     "count": 20,
+     "caption": "Six of the 20 large thrusters face backwards. They push the ship forward.",
+     "min": [
+      -23.75,
+      13.75,
+      33.75
+     ],
+     "max": [
+      23.75,
+      28.75,
+      48.75
+     ],
+     "dir": [
+      0.35,
+      0.26,
+      1
+     ]
+    },
+    {
+     "id": "small",
+     "label": "Small thrusters",
+     "count": 80,
+     "caption": "Two rows of small thrusters run along the top of the hull. They push the ship down.",
+     "min": [
+      11.25,
+      23.75,
+      -16.25
+     ],
+     "max": [
+      13.75,
+      26.25,
+      26.25
+     ],
+     "dir": [
+      1,
+      1.2,
+      0.25
+     ]
+    },
+    {
+     "id": "lift",
+     "label": "Lift thrusters",
+     "count": 44,
+     "caption": "Six large thrusters line the underside of the hull. They work with 38 smaller thrusters to lift the ship.",
+     "min": [
+      -3.75,
+      6.25,
+      -8.75
+     ],
+     "max": [
+      3.75,
+      13.75,
+      36.25
+     ],
+     "dir": [
+      0.8,
+      -1,
+      0.35
+     ]
+    }
+   ]
+  },
+  "power": {
+   "dir": [
+    0.9,
+    0.55,
+    0.45
+   ],
+   "parts": [
+    {
+     "id": "batteries",
+     "label": "Batteries",
+     "count": 72,
+     "caption": "A bank of batteries sits just behind the cargo hold. Others line the sides and run into the wings.",
+     "min": [
+      -8.75,
+      16.25,
+      26.25
+     ],
+     "max": [
+      8.75,
+      18.75,
+      36.25
+     ],
+     "dir": [
+      0.55,
+      -0.7,
+      0.95
+     ]
+    },
+    {
+     "id": "engines",
+     "label": "Hydrogen engines",
+     "count": 6,
+     "caption": "The six engines fit in two rows, one above the other, between the cargo containers.",
+     "min": [
+      -1.25,
+      16.25,
+      8.75
+     ],
+     "max": [
+      1.25,
+      23.75,
+      28.75
+     ],
+     "dir": [
+      1,
+      0.3,
+      0.35
+     ]
+    }
+   ]
+  },
+  "storage": {
+   "dir": [
+    0.85,
+    0.7,
+    0.45
+   ],
+   "parts": [
+    {
+     "id": "cargo",
+     "label": "Cargo containers",
+     "count": 4,
+     "caption": "The four cargo containers form a square beneath the refineries.",
+     "min": [
+      -8.75,
+      16.25,
+      11.25
+     ],
+     "max": [
+      8.75,
+      23.75,
+      26.25
+     ],
+     "dir": [
+      0.55,
+      0.8,
+      0.65
+     ]
+    },
+    {
+     "id": "h2",
+     "label": "Hydrogen tanks",
+     "count": 22,
+     "caption": "The forward bank holds 16 tanks. Six more surround the engines at the rear.",
+     "min": [
+      -11.25,
+      16.25,
+      -41.25
+     ],
+     "max": [
+      11.25,
+      23.75,
+      3.75
+     ],
+     "dir": [
+      0.9,
+      0.85,
+      -0.45
+     ]
+    },
+    {
+     "id": "ports",
+     "label": "Docking ports",
+     "count": 3,
+     "caption": "One connector sits on top and two sit out to the sides. All three join the cargo network.",
+     "min": [
+      21.25,
+      23.75,
+      -8.75
+     ],
+     "max": [
+      23.75,
+      26.25,
+      -6.25
+     ],
+     "dir": [
+      0.45,
+      1,
+      0.32
+     ]
+    },
+    {
+     "id": "plates",
+     "label": "Landing plates",
+     "count": 3,
+     "caption": "One magnetic plate fits under the bow and two more sit beneath the wings.",
+     "min": [
+      -21.25,
+      3.75,
+      16.25
+     ],
+     "max": [
+      -13.75,
+      8.75,
+      23.75
+     ],
+     "dir": [
+      -0.6,
+      -1,
+      0.45
+     ]
+    }
+   ]
+  },
+  "production": {
+   "dir": [
+    0.9,
+    0.7,
+    0.4
+   ],
+   "parts": [
+    {
+     "id": "refineries",
+     "label": "Refineries",
+     "count": 6,
+     "caption": "Six industrial refineries run along the back half of the production deck.",
+     "min": [
+      3.75,
+      23.75,
+      8.75
+     ],
+     "max": [
+      8.75,
+      33.75,
+      28.75
+     ],
+     "dir": [
+      1,
+      0.7,
+      0.4
+     ]
+    },
+    {
+     "id": "assemblers",
+     "label": "Assemblers",
+     "count": 10,
+     "caption": "Two rows of five industrial assemblers flank the passage leading back from the bridge.",
+     "min": [
+      -6.25,
+      23.75,
+      -18.75
+     ],
+     "max": [
+      -3.75,
+      28.75,
+      6.25
+     ],
+     "dir": [
+      -1,
+      0.52,
+      -0.35
+     ]
+    },
+    {
+     "id": "modules",
+     "label": "Upgrade modules",
+     "count": 54,
+     "caption": "Each refinery has three speed modules above a power efficiency module. Each assembler has two speed modules and one power efficiency module.",
+     "min": [
+      -3.75,
+      23.75,
+      23.75
+     ],
+     "max": [
+      -1.25,
+      33.75,
+      28.75
+     ],
+     "dir": [
+      1,
+      0.74,
+      0.5
+     ]
+    },
+    {
+     "id": "repair",
+     "label": "Build and repair",
+     "count": 7,
+     "caption": "Four build-and-repair units sit under the bridge approaches and three sit behind the cargo hold.",
+     "min": [
+      -3.75,
+      18.75,
+      26.25
+     ],
+     "max": [
+      3.75,
+      21.25,
+      31.25
+     ],
+     "dir": [
+      0.4,
+      0.4,
+      1
+     ]
+    }
+   ]
+  },
+  "air": {
+   "dir": [
+    0.95,
+    0.52,
+    0.5
+   ],
+   "parts": [
+    {
+     "id": "generators",
+     "label": "O₂/H₂ generators",
+     "count": 7,
+     "caption": "The seven generators draw ice through the conveyors and turn it into oxygen and hydrogen.",
+     "min": [
+      -8.75,
+      18.75,
+      6.25
+     ],
+     "max": [
+      8.75,
+      23.75,
+      8.75
+     ],
+     "dir": [
+      0.32,
+      0.47,
+      -1
+     ]
+    },
+    {
+     "id": "medical",
+     "label": "Medical room",
+     "count": 1,
+     "caption": "The medical room sits just to the right of the pilot’s seat.",
+     "min": [
+      1.25,
+      26.25,
+      -33.75
+     ],
+     "max": [
+      6.25,
+      28.75,
+      -28.75
+     ],
+     "dir": [
+      -0.55,
+      0.75,
+      1
+     ]
+    },
+    {
+     "id": "refill",
+     "label": "Refill station",
+     "count": 1,
+     "caption": "The crew can refill their suits beside the lab equipment on the bridge.",
+     "min": [
+      -6.25,
+      26.25,
+      -31.25
+     ],
+     "max": [
+      -3.75,
+      28.75,
+      -28.75
+     ],
+     "dir": [
+      0.2,
+      0.5,
+      1
+     ]
+    },
+    {
+     "id": "cryo",
+     "label": "Cryo chambers",
+     "count": 6,
+     "caption": "Three chambers line the inner wall of each wing, opposite the desks.",
+     "min": [
+      11.25,
+      16.25,
+      8.75
+     ],
+     "max": [
+      13.75,
+      18.75,
+      16.25
+     ],
+     "dir": [
+      1,
+      0.64,
+      0.22
+     ]
+    },
+    {
+     "id": "stations",
+     "label": "Medical stations",
+     "count": 2,
+     "caption": "Each wing has a medical station between the bunks and the lockers.",
+     "min": [
+      -13.75,
+      16.25,
+      21.25
+     ],
+     "max": [
+      -11.25,
+      18.75,
+      23.75
+     ],
+     "dir": [
+      -0.45,
+      0.64,
+      1
+     ]
+    }
+   ]
+  },
+  "defence": {
+   "dir": [
+    0.72,
+    0.62,
+    -1
+   ],
+   "parts": [
+    {
+     "id": "turrets",
+     "label": "Artillery turrets",
+     "count": 10,
+     "caption": "Ten artillery turrets cover the upper hull, the sides and the underside.",
+     "min": [
+      1.25,
+      38.75,
+      21.25
+     ],
+     "max": [
+      8.75,
+      46.25,
+      28.75
+     ],
+     "dir": [
+      0.65,
+      0.55,
+      -1
+     ]
+    },
+    {
+     "id": "rocket-turret",
+     "label": "Rocket turret",
+     "count": 1,
+     "caption": "The ship’s single rocket turret sits on top, between the bridge and the upper docking port.",
+     "min": [
+      -3.75,
+      36.25,
+      -16.25
+     ],
+     "max": [
+      3.75,
+      43.75,
+      -8.75
+     ],
+     "dir": [
+      0.72,
+      0.62,
+      1
+     ]
+    },
+    {
+     "id": "artillery",
+     "label": "Fixed artillery",
+     "count": 10,
+     "caption": "Ten fixed artillery blocks face forward. The two outer blocks sit farther back along the bow.",
+     "min": [
+      -8.75,
+      16.25,
+      -53.75
+     ],
+     "max": [
+      8.75,
+      23.75,
+      -36.25
+     ],
+     "dir": [
+      0.5,
+      0.44,
+      -1
+     ]
+    },
+    {
+     "id": "railguns",
+     "label": "Railguns",
+     "count": 2,
+     "caption": "The two railguns flank the bow, one on each side.",
+     "min": [
+      13.75,
+      16.25,
+      -41.25
+     ],
+     "max": [
+      16.25,
+      21.25,
+      -21.25
+     ],
+     "dir": [
+      0.8,
+      0.45,
+      -0.6
+     ]
+    },
+    {
+     "id": "rockets",
+     "label": "Rocket launchers",
+     "count": 3,
+     "caption": "Three rocket launchers form a vertical stack along the centreline.",
+     "min": [
+      -1.25,
+      16.25,
+      -48.75
+     ],
+     "max": [
+      1.25,
+      23.75,
+      -43.75
+     ],
+     "dir": [
+      0.54,
+      0.34,
+      -1
+     ]
+    },
+    {
+     "id": "jump",
+     "label": "Jump Drive",
+     "count": 1,
+     "caption": "The drive sits beneath the forward hydrogen tanks. It already holds a full 3 MWh for an escape jump.",
+     "min": [
+      -3.75,
+      11.25,
+      -33.75
+     ],
+     "max": [
+      3.75,
+      16.25,
+      -26.25
+     ],
+     "dir": [
+      1.22,
+      -1,
+      -0.72
+     ]
+    }
+   ]
+  }
+ }
+}

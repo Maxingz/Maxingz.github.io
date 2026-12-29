@@ -1,0 +1,529 @@
+{
+ "views": {
+  "docking": {
+   "dir": [
+    0.6,
+    0.5,
+    -0.4
+   ],
+   "parts": [
+    {
+     "id": "deckports",
+     "label": "Deck connectors",
+     "count": 4,
+     "caption": "Four upward-facing connectors line the middle of the flight deck.",
+     "min": [
+      -1.25,
+      -1.25,
+      -81.25
+     ],
+     "max": [
+      1.25,
+      1.25,
+      -48.75
+     ],
+     "dir": [
+      1,
+      1.35,
+      0.5
+     ]
+    },
+    {
+     "id": "under",
+     "label": "Lower connector",
+     "count": 1,
+     "caption": "The fifth connector faces down between two magnetic plates.",
+     "min": [
+      -1.25,
+      -11.25,
+      -8.75
+     ],
+     "max": [
+      1.25,
+      -8.75,
+      -6.25
+     ],
+     "dir": [
+      0.35,
+      -1,
+      0.65
+     ]
+    },
+    {
+     "id": "plates",
+     "label": "Magnetic plates",
+     "count": 2,
+     "caption": "A pair of small magnetic plates sits below the hull, one on each side of the lower connector.",
+     "min": [
+      -3.75,
+      -13.75,
+      -8.75
+     ],
+     "max": [
+      3.75,
+      -11.25,
+      -6.25
+     ],
+     "dir": [
+      0.45,
+      -1,
+      0.35
+     ]
+    }
+   ]
+  },
+  "thrust": {
+   "dir": [
+    0.6,
+    -0.6,
+    0.8
+   ],
+   "parts": [
+    {
+     "id": "atmo",
+     "label": "Atmospheric lift",
+     "count": 10,
+     "caption": "Six flat thrusters sit under the flight deck and four flank the hydrogen tanks.",
+     "min": [
+      -13.75,
+      -3.75,
+      -83.75
+     ],
+     "max": [
+      13.75,
+      1.25,
+      -56.25
+     ],
+     "dir": [
+      0.7,
+      -1.25,
+      0.35
+     ]
+    },
+    {
+     "id": "main",
+     "label": "Main thrusters",
+     "count": 2,
+     "caption": "Two large hydrogen thrusters at the stern drive the carrier forwards.",
+     "min": [
+      -11.25,
+      -3.75,
+      28.75
+     ],
+     "max": [
+      11.25,
+      3.75,
+      38.75
+     ],
+     "dir": [
+      0.45,
+      0.32,
+      1
+     ]
+    },
+    {
+     "id": "small",
+     "label": "Small thrusters",
+     "count": 35,
+     "caption": "Small hydrogen thrusters point in all six directions. This cluster surrounds the aft cargo container.",
+     "min": [
+      -11.25,
+      -8.75,
+      23.75
+     ],
+     "max": [
+      11.25,
+      6.25,
+      26.25
+     ],
+     "dir": [
+      0.55,
+      -0.65,
+      0.9
+     ]
+    }
+   ]
+  },
+  "power": {
+   "dir": [
+    0.6,
+    0.9,
+    0.7
+   ],
+   "parts": [
+    {
+     "id": "solar",
+     "label": "Solar panels",
+     "count": 6,
+     "caption": "Three pairs of fixed panels sit above the crew decks.",
+     "min": [
+      -6.25,
+      11.25,
+      -41.25
+     ],
+     "max": [
+      6.25,
+      13.75,
+      -1.25
+     ],
+     "dir": [
+      0.7,
+      1,
+      0.32
+     ]
+    },
+    {
+     "id": "batteries",
+     "label": "Batteries",
+     "count": 35,
+     "caption": "Two rows of batteries run along the underside of the crew decks.",
+     "min": [
+      -3.75,
+      -6.25,
+      -28.75
+     ],
+     "max": [
+      3.75,
+      -3.75,
+      -3.75
+     ],
+     "dir": [
+      0.85,
+      -1,
+      0.36
+     ]
+    },
+    {
+     "id": "engines",
+     "label": "Hydrogen engines",
+     "count": 4,
+     "caption": "The rear pair of engines flanks the large cargo container. The other two sit closer to the refinery.",
+     "min": [
+      -6.25,
+      1.25,
+      23.75
+     ],
+     "max": [
+      6.25,
+      3.75,
+      28.75
+     ],
+     "dir": [
+      0.35,
+      0.45,
+      1
+     ]
+    }
+   ]
+  },
+  "storage": {
+   "dir": [
+    1,
+    -0.5,
+    0.6
+   ],
+   "parts": [
+    {
+     "id": "cargo",
+     "label": "Large container",
+     "count": 1,
+     "caption": "The largest cargo container sits just ahead of the main thrusters.",
+     "min": [
+      -3.75,
+      -3.75,
+      21.25
+     ],
+     "max": [
+      3.75,
+      3.75,
+      28.75
+     ],
+     "dir": [
+      0.4,
+      0.5,
+      1
+     ]
+    },
+    {
+     "id": "smallcargo",
+     "label": "Small containers",
+     "count": 41,
+     "caption": "The small containers fit around the tanks and machinery. Here a line of them runs across the ship.",
+     "min": [
+      -13.75,
+      -1.25,
+      11.25
+     ],
+     "max": [
+      13.75,
+      1.25,
+      13.75
+     ],
+     "dir": [
+      0.16,
+      0.8,
+      1
+     ]
+    },
+    {
+     "id": "h2",
+     "label": "Hydrogen tanks",
+     "count": 2,
+     "caption": "Two large tanks along the centreline supply both the engines and the thrusters.",
+     "min": [
+      -3.75,
+      -3.75,
+      3.75
+     ],
+     "max": [
+      3.75,
+      3.75,
+      21.25
+     ],
+     "dir": [
+      0.9,
+      0.65,
+      0.35
+     ]
+    },
+    {
+     "id": "o2",
+     "label": "Oxygen tanks",
+     "count": 4,
+     "caption": "Four smaller oxygen tanks sit in pairs on the lower sides of the hydrogen tanks.",
+     "min": [
+      3.75,
+      -3.75,
+      6.25
+     ],
+     "max": [
+      6.25,
+      -1.25,
+      18.75
+     ],
+     "dir": [
+      0.9,
+      -0.65,
+      0.35
+     ]
+    }
+   ]
+  },
+  "production": {
+   "dir": [
+    0.55,
+    1,
+    0.5
+   ],
+   "parts": [
+    {
+     "id": "refinery",
+     "label": "Refinery",
+     "count": 1,
+     "caption": "The refinery turns ore into ingots for the two assemblers beside it.",
+     "min": [
+      -1.25,
+      -1.25,
+      -6.25
+     ],
+     "max": [
+      3.75,
+      3.75,
+      3.75
+     ],
+     "dir": [
+      0.95,
+      0.7,
+      0.36
+     ]
+    },
+    {
+     "id": "assemblers",
+     "label": "Assemblers",
+     "count": 2,
+     "caption": "Two assemblers run end to end beside the refinery.",
+     "min": [
+      -3.75,
+      -1.25,
+      -6.25
+     ],
+     "max": [
+      -1.25,
+      1.25,
+      3.75
+     ],
+     "dir": [
+      -0.5,
+      1.2,
+      0.35
+     ]
+    },
+    {
+     "id": "modules",
+     "label": "Yield modules",
+     "count": 8,
+     "caption": "Four yield modules fit below the refinery. Four more sit above and below the assemblers.",
+     "min": [
+      -3.75,
+      -3.75,
+      -6.25
+     ],
+     "max": [
+      3.75,
+      3.75,
+      3.75
+     ],
+     "dir": [
+      0.4,
+      -1,
+      0.55
+     ]
+    }
+   ]
+  },
+  "air": {
+   "dir": [
+    0.6,
+    -0.5,
+    0.5
+   ],
+   "parts": [
+    {
+     "id": "generators",
+     "label": "O₂/H₂ generators",
+     "count": 10,
+     "caption": "Ten generators sit either side of the hydrogen tanks. All ten share the main pipes.",
+     "min": [
+      1.25,
+      -1.25,
+      1.25
+     ],
+     "max": [
+      6.25,
+      1.25,
+      23.75
+     ],
+     "dir": [
+      0.95,
+      0.4,
+      0.35
+     ]
+    },
+    {
+     "id": "vent",
+     "label": "Air vent",
+     "count": 1,
+     "caption": "The single vent sits on the left side of the ship near the stairs to the bunks.",
+     "min": [
+      -8.75,
+      -1.25,
+      -3.75
+     ],
+     "max": [
+      -6.25,
+      1.25,
+      -1.25
+     ],
+     "dir": [
+      -0.7,
+      0.6,
+      -1
+     ]
+    },
+    {
+     "id": "medical",
+     "label": "Medical room",
+     "count": 1,
+     "caption": "The medical room on the lower deck connects to the main conveyor network.",
+     "min": [
+      3.75,
+      -3.75,
+      -38.75
+     ],
+     "max": [
+      8.75,
+      -1.25,
+      -33.75
+     ],
+     "dir": [
+      0.85,
+      1.1,
+      0.3
+     ]
+    },
+    {
+     "id": "refill",
+     "label": "Refill station",
+     "count": 1,
+     "caption": "The refill station beside the aquarium has no connection to the main pipes in this blueprint.",
+     "min": [
+      1.25,
+      -3.75,
+      -41.25
+     ],
+     "max": [
+      3.75,
+      -1.25,
+      -38.75
+     ],
+     "dir": [
+      0.5,
+      0.65,
+      1
+     ]
+    }
+   ]
+  },
+  "defence": {
+   "dir": [
+    0.9,
+    0.6,
+    0.35
+   ],
+   "parts": [
+    {
+     "id": "inside",
+     "label": "Forward turrets",
+     "count": 4,
+     "caption": "One pair flanks the side doors. Two more sit above the bridge area.",
+     "min": [
+      -8.75,
+      1.25,
+      -26.25
+     ],
+     "max": [
+      8.75,
+      8.75,
+      -16.25
+     ],
+     "dir": [
+      0.66,
+      0.8,
+      0.28
+     ]
+    },
+    {
+     "id": "upper",
+     "label": "Aft turrets",
+     "count": 4,
+     "caption": "Two pairs sit on either side of the aft catwalks.",
+     "min": [
+      -6.25,
+      3.75,
+      1.25
+     ],
+     "max": [
+      6.25,
+      6.25,
+      23.75
+     ],
+     "dir": [
+      0.75,
+      0.5,
+      0.32
+     ]
+    }
+   ]
+  }
+ }
+}

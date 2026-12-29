@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Major Mega Ship Proto1_1 in 3D | Max Guo</title>
+  <link rel="stylesheet" href="viewer.css?v=00fddd398992" />
+  <link rel="stylesheet" href="action.css?v=13ab2331e8cb" />
+  <style>html { overflow: hidden; } body { background: none; } main { width: 100%; margin: 0; } .ship-viewer { margin: 0; }</style>
+  <!-- three.js 0.188.0, local copy. Licence in vendor/three-0.188.0/LICENSE -->
+  <script type="importmap">
+  { "imports": {
+    "three": "./vendor/three-0.188.0/build/three.module.js",
+    "three/addons/": "./vendor/three-0.188.0/addons/"
+  } }
+  </script>
+</head>
+<body>
+  <main>
+    <figure class="ship-viewer" id="ship-viewer" data-autostart data-activity="major" data-ship="ships/major.js?v=cd6bcf0b41f6" data-model="ships/major/major.glb?v=49c06a5fb679#34803392" data-model-light="ships/major/major-light.glb?v=3b7624dd8715#3220708" data-parts="ships/major-closeups.json?v=e52edf34fd27" data-figures="ships/major-figures.json?v=516e2c2b7729">
+      <div class="ship-frame">
+        <nav class="ship-rail" aria-label="Choose a view" hidden></nav>
+        <div class="ship-stage">
+          <img class="ship-poster" src="../../../archive/simulators/major.webp" alt="" />
+          <canvas class="ship-canvas" tabindex="0" hidden role="img"
+            aria-label="3D model of the Major Mega Ship Proto1_1. Click or tap a fighter to follow it. Arrow keys rotate, plus and minus zoom, zero resets the view."></canvas>
+          <svg class="ship-leaders" aria-hidden="true" hidden></svg>
+          <div class="ship-labels" hidden></div>
+          <button type="button" class="ship-load">View in 3D</button>
+          <div class="ship-progress" hidden>
+            <progress max="100" aria-label="Loading 3D model"></progress>
+            <span></span>
+          </div>
+          <div class="ship-decks" role="group" aria-label="Choose a deck" hidden></div>
+          <div class="ship-tools" role="group" aria-label="Tools" hidden>
+            <button type="button" class="ship-cut-open" aria-expanded="false" aria-label="Cross-section"><span class="ship-long">Cross-section</span><span class="ship-short">Cut</span></button>
+            <button type="button" class="ship-settings-open" aria-expanded="false">Settings</button>
+            <button type="button" class="ship-reset">Reset</button>
+            <button type="button" class="ship-full">Full screen</button>
+          </div>
+          <div class="ship-pop ship-cut" role="group" aria-label="Cross-section" hidden>
+            <span class="ship-pop-title">Cross-section</span>
+            <div class="ship-axes"></div>
+            <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Cross-section position" disabled />
+            <button type="button" class="ship-flip" aria-pressed="false" disabled>Flip side</button>
+          </div>
+          <div class="ship-pop ship-settings" role="group" aria-label="Settings" hidden>
+            <span class="ship-pop-title">Movement</span>
+            <div class="ship-move-modes" role="group" aria-label="Movement"></div>
+            <span class="ship-pop-title">Detail</span>
+            <div class="ship-detail-modes" role="group" aria-label="Model detail"></div>
+          </div>
+        </div>
+        <div class="ship-card" hidden>
+          <nav class="ship-crumbs" aria-label="Where you are"></nav>
+          <p class="ship-caption" role="status"></p>
+          <div class="ship-parts" role="group" aria-label="Parts of this system" hidden></div>
+        </div>
+        <section class="ship-facts" aria-label="Figures for this part" hidden></section>
+      </div>
+      <figcaption>
+        <span class="ship-help">Major Mega Ship Proto1_1</span>
+        <span class="ship-status" role="status"></span>
+      </figcaption>
+    </figure>
+  </main>
+  <script type="module" src="viewer.js?v=3f98ca01f6f2"></script>
+</body>
+</html>

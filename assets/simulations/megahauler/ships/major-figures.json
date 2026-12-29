@@ -1,0 +1,378 @@
+{
+  "large": {
+    "short": [
+      "43.2 MN of forward thrust from the six rear engines.",
+      "The other 14 provide lift, braking and sideways thrust."
+    ],
+    "how": [
+      [
+        "Forward thrust",
+        "6 × 7.2 MN = 43.2 MN"
+      ],
+      [
+        "Other directions",
+        "Six push up, two push backwards and three push to each side."
+      ]
+    ]
+  },
+  "small": {
+    "short": [
+      "34 of the 80 small thrusters push down, 38 push up and eight help the ship reverse."
+    ],
+    "how": [
+      [
+        "Downward thrust",
+        "34 × 1.08 MN = 36.72 MN"
+      ],
+      [
+        "Upward thrust",
+        "38 × 1.08 MN = 41.04 MN"
+      ],
+      [
+        "Reverse thrust",
+        "8 × 1.08 MN = 8.64 MN"
+      ]
+    ]
+  },
+  "lift": {
+    "short": [
+      "84.24 MN of lift, enough for about 8,587 tonnes at 1 g.",
+      "That leaves roughly 2,283 tonnes for cargo with all lift thrusters working."
+    ],
+    "how": [
+      [
+        "Combined lift",
+        "6 × 7.2 MN + 38 × 1.08 MN = 84.24 MN"
+      ],
+      [
+        "Hover limit",
+        "84,240,000 N ÷ 9.81 m/s² ≈ 8,587,156 kg"
+      ],
+      [
+        "Empty mass",
+        "The components in the 3,736 blocks add up to 6,304,398 kg."
+      ],
+      [
+        "Payload",
+        "8,587,156 − 6,304,398 ≈ 2,283,000 kg. This is the hover limit with a full fuel supply to the thrusters."
+      ]
+    ]
+  },
+  "batteries": {
+    "short": [
+      "All 72 batteries are fully charged in the blueprint.",
+      "They hold 216 MWh and can deliver up to 864 MW together."
+    ],
+    "how": [
+      [
+        "Stored energy",
+        "72 × 3 MWh = 216 MWh"
+      ],
+      [
+        "Peak output",
+        "72 × 12 MW = 864 MW"
+      ],
+      [
+        "At a steady 30 MW",
+        "216 MWh ÷ 30 MW = 7.2 hours on batteries alone."
+      ]
+    ]
+  },
+  "engines": {
+    "short": [
+      "30 MW at full power, consuming 3,000 L of hydrogen per second.",
+      "The fuel saved in the blueprint would last about 26.9 hours with the thrusters off."
+    ],
+    "how": [
+      [
+        "Peak output",
+        "6 × 5 MW = 30 MW"
+      ],
+      [
+        "Fuel use",
+        "6 × 500 L/s = 3,000 L/s"
+      ],
+      [
+        "Engines alone",
+        "290,025,995 L ÷ 3,000 L/s ÷ 3,600 ≈ 26.9 hours, with no other fuel use or refills."
+      ]
+    ]
+  },
+  "jump": {
+    "short": [
+      "One fully charged drive can jump about 397 km with the ship empty.",
+      "At 32 MW, a full recharge takes about 7 minutes.",
+      "On batteries alone, it uses 3.75 MWh, or 1.74% of the 72 batteries’ combined capacity.",
+      "That leaves 212.25 MWh of 216 MWh."
+    ],
+    "how": [
+      [
+        "Maximum jump range",
+        "One drive covers 2,000 km up to 1,250,000 kg. For a heavier ship, multiply that range by 1,250,000 kg divided by total mass."
+      ],
+      [
+        "Empty ship",
+        "2,000 km × 1,250,000 kg ÷ 6,304,398 kg ≈ 396.55 km. Cargo and docked ships increase the total mass and shorten the jump."
+      ],
+      [
+        "Full recharge",
+        "The drive stores 80% of its input. Filling it from empty takes 3 MWh ÷ 0.80 = 3.75 MWh."
+      ],
+      [
+        "Charging time",
+        "3.75 MWh ÷ 32 MW × 60 ≈ 7.03 minutes."
+      ],
+      [
+        "Battery bank",
+        "All 72 batteries start full in the blueprint. 72 × 3 MWh = 216 MWh."
+      ],
+      [
+        "Energy used",
+        "3.75 ÷ 216 × 100 ≈ 1.74%. The drive draws on its own stored energy during a jump."
+      ],
+      [
+        "Peak draw",
+        "32 MW is 3.70% of the batteries’ combined 864 MW output limit."
+      ],
+      [
+        "Assumptions",
+        "This estimate covers only the drive. A partial recharge or power from the hydrogen engines reduces the battery drain."
+      ]
+    ]
+  },
+  "cargo": {
+    "short": [
+      "1,687,500 L of cargo space at standard inventory size.",
+      "By volume that is enough for 562,500 steel plates. A full load would be too heavy to hover at 1 g."
+    ],
+    "how": [
+      [
+        "Total volume",
+        "4 × 421,875 L = 1,687,500 L"
+      ],
+      [
+        "Steel plates",
+        "1,687,500 L ÷ 3 L per plate = 562,500 plates"
+      ],
+      [
+        "Mass",
+        "562,500 × 20 kg = 11,250 tonnes, compared with about 2,283 tonnes of available lift."
+      ]
+    ]
+  },
+  "h2": {
+    "short": [
+      "330 million litres of hydrogen capacity.",
+      "The tanks are about 88% full in the blueprint."
+    ],
+    "how": [
+      [
+        "Capacity",
+        "22 × 15 million L = 330 million L"
+      ],
+      [
+        "Saved fuel",
+        "Adding each tank’s fill level gives 290,025,995 L, about 87.9% of the total."
+      ]
+    ]
+  },
+  "refineries": {
+    "short": [
+      "At standard speed, all six turn 516 kg of iron ore per second into 361.2 kg of ingots.",
+      "Together they draw about 8.99 MW while refining."
+    ],
+    "how": [
+      [
+        "Speed",
+        "Each refinery has three speed modules with six connections. Its speed is 1.3 + 6 × 0.5 = 4.3."
+      ],
+      [
+        "Ore",
+        "6 × 4.3 ÷ 0.05 seconds per kg = 516 kg/s"
+      ],
+      [
+        "Iron",
+        "516 × 0.7 = 361.2 kg/s"
+      ],
+      [
+        "Power",
+        "6 × 0.56 MW × 4 ÷ 1.2228² ≈ 8.99 MW"
+      ]
+    ]
+  },
+  "assemblers": {
+    "short": [
+      "Together the assemblers can make 30 steel plates a second at standard speed.",
+      "That takes 630 kg of iron per second, more than the refineries can supply on their own."
+    ],
+    "how": [
+      [
+        "Speed",
+        "Two speed modules give each assembler four speed connections. 1 + 4 × 0.5 = 3."
+      ],
+      [
+        "Output",
+        "10 × 3 ÷ 1 second per plate = 30 plates/s"
+      ],
+      [
+        "Iron",
+        "30 × 21 kg = 630 kg/s. Stored iron covers the 268.8 kg/s shortfall."
+      ],
+      [
+        "Power",
+        "10 × 0.56 MW × 3 ÷ 1.2228² ≈ 11.24 MW"
+      ]
+    ]
+  },
+  "modules": {
+    "short": [
+      "38 speed modules and 16 power efficiency modules.",
+      "All 54 connect at both mounting points."
+    ],
+    "how": [
+      [
+        "Refineries",
+        "6 × (3 speed + 1 power) = 24 modules"
+      ],
+      [
+        "Assemblers",
+        "10 × (2 speed + 1 power) = 30 modules"
+      ],
+      [
+        "Mounting points",
+        "54 × 2 = 108 connections on the machine faces."
+      ]
+    ]
+  },
+  "repair": {
+    "short": [
+      "The blueprint has all seven repair units switched off."
+    ],
+    "how": []
+  },
+  "generators": {
+    "short": [
+      "Up to 3,500 L of hydrogen per second or 1,750 L of oxygen per second.",
+      "All seven draw 3.5 MW together while running."
+    ],
+    "how": [
+      [
+        "Hydrogen",
+        "7 × 25 kg of ice per second × 20 L/kg = 3,500 L/s"
+      ],
+      [
+        "Oxygen",
+        "7 × 25 kg of ice per second × 10 L/kg = 1,750 L/s"
+      ],
+      [
+        "Power",
+        "7 × 0.5 MW = 3.5 MW"
+      ],
+      [
+        "Empty to full",
+        "330 million L ÷ 3,500 L/s ≈ 26.2 hours to fill every hydrogen tank, with enough ice and no fuel use."
+      ]
+    ]
+  },
+  "ports": {
+    "short": [
+      "The side ports are 45 m apart. The top port sits 12.5 m higher."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "The side ports are each nine grid cells from the centreline. The upper port is five cells higher."
+      ]
+    ]
+  },
+  "plates": {
+    "short": [
+      "The wing plates are 35 m apart. The bow plate sits 57.5 m ahead of them."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "The centres form a triangle 14 cells wide and 23 cells long. Each cell measures 2.5 m."
+      ]
+    ]
+  },
+  "medical": {
+    "short": [
+      "The room occupies a 5 m square beside the cockpit."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "Its footprint covers two grid cells in each direction."
+      ]
+    ]
+  },
+  "refill": {
+    "short": [
+      "The refill station sits 5 m to the left of the pilot and 2.5 m behind."
+    ],
+    "how": []
+  },
+  "cryo": {
+    "short": [
+      "The two rows are 25 m apart. Each row occupies 7.5 m of wall space."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "The wings are ten cells apart at the chambers. Each row spans three cells."
+      ]
+    ]
+  },
+  "stations": {
+    "short": [
+      "The medical stations are 25 m apart, directly behind the two rows of cryo chambers."
+    ],
+    "how": []
+  },
+  "turrets": {
+    "short": [
+      "The ship carries five mirrored pairs of artillery turrets. Two pairs sit above the hull, two along its sides and one underneath."
+    ],
+    "how": []
+  },
+  "rocket-turret": {
+    "short": [
+      "The single rocket turret sits on the centreline, 17.5 m ahead of the top connector."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "Seven grid cells separate their centres along the length of the ship."
+      ]
+    ]
+  },
+  "artillery": {
+    "short": [
+      "The upper row has six guns and the lower row has four. The outermost pair sits 7.5 m behind the leading pair."
+    ],
+    "how": []
+  },
+  "railguns": {
+    "short": [
+      "Each railgun occupies a strip 20 m long. Their centres are 30 m apart."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "The blocks extend eight cells along the hull. Their centres lie six cells to either side."
+      ]
+    ]
+  },
+  "rockets": {
+    "short": [
+      "The stack occupies three cells from top to bottom, with 5 m between the outer centres."
+    ],
+    "how": [
+      [
+        "Grid spacing",
+        "Two gaps of 2.5 m separate the top and bottom launchers."
+      ]
+    ]
+  }
+}
