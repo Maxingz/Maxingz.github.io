@@ -14,7 +14,7 @@
     <script src="navigation.js" defer></script>
       <script src="projects.js?v=520d02ed539d" defer></script>
     <script src="simulations.js?v=f58045423004" defer></script>
-    <script src="hangar.js?v=52e831e28701" defer></script>
+    <script src="hangar.js?v=3d4643943602" defer></script>
     <link rel="stylesheet" href="visitor-tracker.css?v=2" />
     <script src="visitor-tracker.js?v=ad94a80d2168" defer></script>
   </head>
@@ -381,9 +381,10 @@
               <div class="hangar" role="region" aria-label="My ships in 3D" hidden>
                 <div class="hangar-stage">
                 <ul class="hangar-ships">
-                <li data-story="space-mega-hauler" data-viewer="assets/simulations/megahauler/index.html?v=298226bed8ad" data-sheet="assets/simulations/megahauler/hangar/megahauler.webp?v=06c401dd7b19" data-cell="520x312" data-metres="210"><span class="hangar-name">MEGA HAULER</span><span class="hangar-fact">Carries about 10,000 tonnes of cargo at 1 g under an Earth-like atmosphere.</span><span class="hangar-note">Downloads about 3 MB on phones or 25 MB on computers, and more inside the crew quarters.</span></li>
-                <li data-story="space-msb-1" data-viewer="assets/simulations/megahauler/msb.html?v=c1103ed60d6f" data-sheet="assets/simulations/megahauler/hangar/msb.webp?v=6aea671af2d9" data-cell="720x297" data-metres="290"><span class="hangar-name">MSB-1</span><span class="hangar-fact">16 industrial refineries and 16 assemblers, providing high processing output.</span><span class="hangar-note">Downloads about 4 MB on phones or 25 MB on computers.</span></li>
-                <li data-story="space-minax" data-viewer="assets/simulations/megahauler/minax.html?v=f1a58a8c4b1b" data-sheet="assets/simulations/megahauler/hangar/minax.webp?v=02a7ba1d437f" data-cell="298x184" data-metres="120"><span class="hangar-name">MINAX</span><span class="hangar-fact">178 drills across its front, with refineries and assemblers on board.</span><span class="hangar-note">Downloads about 2 MB on phones or 22 MB on computers.</span></li>
+                <li data-story="space-mega-hauler" data-viewer="assets/simulations/megahauler/index.html?v=b7626cdc4426" data-sheet="assets/simulations/megahauler/hangar/megahauler.webp?v=06c401dd7b19" data-cell="520x312" data-metres="210"><span class="hangar-name">MEGA HAULER</span><span class="hangar-fact">Carries about 10,000 tonnes of cargo at 1 g under an Earth-like atmosphere.</span><span class="hangar-note">Downloads about 5 MB on phones or 28 MB on computers, and more inside the crew quarters.</span></li>
+                <li data-story="space-msb-1" data-viewer="assets/simulations/megahauler/msb.html?v=2831033306f1" data-sheet="assets/simulations/megahauler/hangar/msb.webp?v=6aea671af2d9" data-cell="720x297" data-metres="290"><span class="hangar-name">MSB-1</span><span class="hangar-fact">16 industrial refineries and 16 assemblers, providing high processing output.</span><span class="hangar-note">Downloads about 6 MB on phones or 28 MB on computers.</span></li>
+                <li data-story="space-minax" data-viewer="assets/simulations/megahauler/minax.html?v=510dc396203a" data-sheet="assets/simulations/megahauler/hangar/minax.webp?v=02a7ba1d437f" data-cell="298x184" data-metres="120"><span class="hangar-name">MINAX</span><span class="hangar-fact">178 drills across its front, with refineries and assemblers on board.</span><span class="hangar-note">Downloads about 5 MB on phones or 25 MB on computers.</span></li>
+                <li data-story="space-autominer" data-viewer="assets/simulations/megahauler/auto.html?v=90524ca27173" data-sheet="assets/simulations/megahauler/hangar/autominer.webp?v=0eff6008a2f0" data-cell="102x203" data-metres="41"><span class="hangar-name">AutoMiner</span><span class="hangar-fact">Drills 7.5 metres deeper every 3 minutes 42 seconds, building its own shaft as it goes.</span><span class="hangar-note">Downloads about 1 MB on phones or 6 MB on computers.</span></li>
                 </ul>
                 </div>
                 <div class="hangar-bar">
@@ -486,6 +487,32 @@
                 planet. For its size, the number of thrusters may seem small, but they were added to counter the
                 gravitational pull of asteroids, not a planet’s. The MINAX is about as massive as it can be: any more, and
                 that pull would reduce its mining efficiency.
+              </p>
+          </section>
+
+          <section class="hangar-story" id="space-autominer">
+              <h4>AutoMiner</h4>
+              <p>
+                The AutoMiner was created to meet the heavy resource demands of all my other builds. Many of my early-game
+                blueprints (not included in the 3D viewer) prioritize low resource consumption. As a result, they are
+                inefficient at their tasks, but they get the job done. The AutoMiner is an extreme on both ends, maximizing
+                resource extraction while keeping a skeletal structure that costs few resources to build.
+              </p>
+              <p>
+                The current head contains six drills on a rotor: four cut ahead, and one at each end widens the hole. A
+                piston pushes the head down 7.3 metres at 0.2 metres per second. This mining head can easily be replaced
+                with any alternative. What matters is the repeatable section, which must contain conveyors to transport the
+                material up to the storage containers. I used the build-and-repair system to automate the construction. This
+                can easily be replicated with welder blocks, albeit at a much higher resource cost.
+              </p>
+              <p>
+                Six timers run the whole sequence. One button starts the first timer, and the last one starts the first
+                again, so the AutoMiner keeps repeating on its own. One round takes 3 minutes 42 seconds and makes the shaft
+                7.5 metres deeper.
+              </p>
+              <p>
+                The whole rig is 443 blocks. It is meant to connect to a much larger grid with batteries and solar panels,
+                for sustainable and renewable use.
               </p>
           </section>
               <h3>

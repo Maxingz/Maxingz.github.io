@@ -45,7 +45,7 @@ float rockHash(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x
 float rockNoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(rockHash(i), rockHash(i + vec3(1,0,0)), f.x), mix(rockHash(i + vec3(0,1,0)), rockHash(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(rockHash(i + vec3(0,0,1)), rockHash(i + vec3(1,0,1)), f.x), mix(rockHash(i + vec3(0,1,1)), rockHash(i + vec3(1,1,1)), f.x), f.y), f.z); }
-float rockGrain(vec3 p){ return .5 * rockNoise(p * .35) + .3 * rockNoise(p * 1.1 + 4.) + .2 * rockNoise(p * 3.1 + 9.); }`;
+float rockGrain(vec3 p){ return .48 * rockNoise(p * .135) + .33 * rockNoise(p * .39 + 4.) + .19 * rockNoise(p * 1.31 + 9.); }`;
 
 /* conf: face (the drills' square: middle x and y, half its side, and how far forward the tips reach), heads (names of the turning parts)
    and flames (list of [x, y, z, radius, length, direction along z]) */
@@ -77,17 +77,25 @@ export function createMining({ body, conf, sun, overlay }) {
   const paint = (hole) => {
     const m = new THREE.MeshStandardMaterial({ color: hole ? '#6f6259' : '#8b8177', roughness: 1, metalness: 0, flatShading: hole, side: hole ? THREE.DoubleSide : THREE.FrontSide });
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { rockFloor: u.floor, rockFade: u.fade });
+      Object.assign(shader.uniforms, { rockFloor: u.floor, rockFade: u.fade, drillRadius:{value:box} });
       shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 rockAt; uniform float rockFloor; ${hole ? 'attribute vec3 hole;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${hole ? 'transformed.z = mix(min(hole.y - .3, rockFloor - hole.z), hole.y, hole.x);' : ''}\nrockAt = transformed;`);
-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 rockAt; uniform float rockFloor, rockFade; ${GLSL_NOISE}`)
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 rockAt; uniform float rockFloor, rockFade, drillRadius; ${GLSL_NOISE}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
           ${hole ? '' : `if (rockAt.z > rockFloor && max(abs(rockAt.x), abs(rockAt.y)) < ${box.toFixed(2)}) discard;`}
           if (rockFade < 1. && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))) >= rockFade) discard;`)
-        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat grain = rockGrain(rockAt); diffuseColor.rgb *= .5 + grain;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat grain = rockGrain(rockAt); float seam=abs(rockNoise(rockAt*vec3(.046,.136,.059)+grain*.86)-.47); float bed=1.-(1.-smoothstep(.002,.061,seam))*smoothstep(.32,.62,grain); diffuseColor.rgb *= mix(vec3(.285,.224,.187),vec3(.54,.61,.706),bed)*(.15+1.47*grain); grain+=.042*bed;'+`
+          // The pressure zone follows the same cut depth as the drills.
+          float rimDistance=max(abs(rockAt.x),abs(rockAt.y))-drillRadius;
+          float contact=(1.-smoothstep(-1.,6.,rimDistance+3.*(grain-.5)))*
+            (1.-smoothstep(2.,10.,abs(rockAt.z-rockFloor)));
+          float chip=abs(rockNoise(rockAt*.77+grain*1.7)-.5);
+          float split=1.-smoothstep(.015,.104,chip);
+          diffuseColor.rgb*=1.-contact*(.44+.34*split);
+          grain+=contact*(.13*chip-.09*split);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
-            normal = normalize(abs(det) * normal - sign(det) * (dFdx(grain) * r1 + dFdy(grain) * r2) * 1.1); }`);
+            normal = normalize(abs(det) * normal - sign(det) * (dFdx(grain) * r1 + dFdy(grain) * r2) * .66); }`);
     };
     m.customProgramCacheKey = () => 'rock' + hole;
     return m;
@@ -207,6 +215,7 @@ export function createMining({ body, conf, sun, overlay }) {
   const REACH = 72; // no part of the rock is further than this from its middle
   return {
     group, turn, state, uniforms: u, LOOP,
+    push: (clock) => [forwards(clock % LOOP), backwards(clock % LOOP)], // how hard the engines burn at that moment
     lite(on) { // fewer, simpler pieces
       flames.geometry = flameShapes[on ? 1 : 0];
       chips.geometry.instanceCount = on ? 90 : CHIPS;

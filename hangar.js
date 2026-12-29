@@ -1,4 +1,4 @@
-/* The hangar: three ships at one scale, as small turning pictures on an endless loop. The chosen one is in the
+/* The hangar: the ships at one scale, as small turning pictures on an endless loop. The chosen one is in the
    middle, shows its write-up below and opens its 3D viewer in place. Without this script every write-up shows and the row stays hidden.
    Ships come from the list in the page. No 3D model downloads until "Explore in 3D" is pressed. */
 (() => {
@@ -33,7 +33,7 @@
   }
 
   // The row runs from one browser edge to the other: the chosen ship in the middle, the others halfway between it and the edges.
-  const side = (index, middle) => (index - middle + ships.length + 1) % ships.length - 1; // -1 left, 0 middle, 1 right
+  const side = (index, middle) => (index - middle + ships.length + 1) % ships.length - 1; // -1 left, 0 middle, 1 right, 2 and up out of sight
   let place = 0, goal = 0, gliding = 0, width = 0, scale = 0; // place: which ship is in the middle, in between while the row moves
 
   function layout() {
@@ -54,13 +54,15 @@
 
   function arrange() {
     const from = Math.floor(place), part = place - from, middle = (from % ships.length + ships.length) % ships.length;
-    const spot = (index, chosenShip) => width / 2 + side(index, chosenShip) * (width / 2 + ships[chosenShip].metres * scale / 2) / 2;
     ships.forEach((ship, index) => {
-      const after = (middle + 1) % ships.length, start = spot(index, middle), end = spot(index, after), out = Math.max(ship.item.offsetWidth, ship.metres * scale) / 2;
+      const after = (middle + 1) % ships.length, out = Math.max(ship.item.offsetWidth, ship.metres * scale) / 2;
+      const spot = chosenShip => side(index, chosenShip) > 1 ? width + out : width / 2 + side(index, chosenShip) * (width / 2 + ships[chosenShip].metres * scale / 2) / 2;
+      const start = spot(middle), end = spot(after);
       let x = start + (end - start) * part, seen = 1;
-      if (side(index, middle) === -1) { // around the back: out at the left edge, in again at the right
+      if (side(index, middle) > 1) seen = side(index, after) > 1 ? 0 : part; // waiting beyond the right edge
+      else if (side(index, middle) === -1) { // around the back: out at the left edge, in again at the right
         x = part < 0.5 ? start + (-out - start) * part * 2 : width + out + (end - width - out) * (part * 2 - 1);
-        seen = Math.abs(part * 2 - 1);
+        seen = part > 0.5 && side(index, after) > 1 ? 0 : Math.abs(part * 2 - 1);
       }
       ship.item.style.transform = `translateX(${x}px) translateX(-50%)`;
       ship.item.style.opacity = seen;

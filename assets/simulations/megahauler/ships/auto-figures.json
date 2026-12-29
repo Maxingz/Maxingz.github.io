@@ -1,0 +1,105 @@
+{
+  "front": {
+    "short": [
+      "The four drill centres span 15 m along the rotating arm."
+    ],
+    "how": [
+      [
+        "Spacing",
+        "Three intervals of two large cells each span 3 × 2 × 2.5 m."
+      ]
+    ]
+  },
+  "ends": {
+    "short": [
+      "The two end drills point in opposite directions."
+    ],
+    "how": []
+  },
+  "bearing": {
+    "short": [
+      "The turning grid carries 12 blocks."
+    ],
+    "how": [
+      [
+        "Head assembly",
+        "Six drills, five conveyor junctions and one rotor head."
+      ]
+    ]
+  },
+  "shaft": {
+    "short": [
+      "The piston was saved at 9.8 m of extension."
+    ],
+    "how": []
+  },
+  "repeat": {
+    "short": [
+      "The pattern contains eight blocks. One merge block is shared at the join."
+    ],
+    "how": [
+      [
+        "Assembled count",
+        "418 rig blocks + 8 segment blocks + 18 head blocks − 1 shared block = 443."
+      ]
+    ]
+  },
+  "projector": {
+    "short": [
+      "The stored blueprint has four conveyors, three merge blocks and one connector."
+    ],
+    "how": []
+  },
+  "builder": {
+    "short": [
+      "The fixed frame carries one build-and-repair unit."
+    ],
+    "how": []
+  },
+  "coupling": {
+    "short": [
+      "Four connectors are fitted in total. Transfer depends on a locked connection in the game."
+    ],
+    "how": []
+  },
+  "sorter": {
+    "short": [
+      "Two straight duct sections link the sorter to the cargo container."
+    ],
+    "how": []
+  },
+  "hold": {
+    "short": [
+      "The container occupies 27 large grid cells."
+    ],
+    "how": [
+      [
+        "Footprint",
+        "Three cells per side give a 7.5 m cube."
+      ]
+    ]
+  },
+  "console": {
+    "short": [
+      "The two control blocks are 2.5 m apart, centre to centre."
+    ],
+    "how": []
+  },
+  "bank": {
+    "short": [
+      "The longest individual delay is three minutes."
+    ],
+    "how": [
+      [
+        "Saved delays",
+        "Timers 9 through 14 wait 4, 25, 5, 180, 4 and 4 seconds, respectively. They can be triggered separately."
+      ]
+    ]
+  },
+  "battery": {
+    "short": [
+      "This assembly has one battery and no onboard generator."
+    ],
+    "how": []
+  }
+}

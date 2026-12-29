@@ -6,39 +6,57 @@ const quadShader = 'varying vec2 uvs; void main(){ uvs = position.xy * .5 + .5; 
 // Darkens creases and places where parts touch, worked out from the depth picture
 const shadeShader = `
 varying vec2 uvs; uniform sampler2D depths; uniform mat4 toView, toClip; uniform vec2 size; uniform float reach;
-vec3 at(vec2 p){ vec4 q = toView * vec4(vec3(p, texture2D(depths, p).r) * 2. - 1., 1.); return q.xyz / q.w; }
+vec3 unproject(vec2 p, float depth){ vec4 q = toView * vec4(vec3(p, depth) * 2. - 1., 1.); return q.xyz / q.w; }
+vec3 at(vec2 p){ return unproject(p, texture2D(depths, p).r); }
 void main(){
-  if (texture2D(depths, uvs).r >= 1.) { gl_FragColor = vec4(1.); return; }
-  vec2 px = 1. / size; vec3 p = at(uvs);
+  float depth = texture2D(depths, uvs).r;
+  if (depth >= 1.) { gl_FragColor = vec4(1.); return; }
+  vec2 px = 1. / size; vec3 p = unproject(uvs, depth);
   vec3 l = p - at(uvs - vec2(px.x, 0.)), r = at(uvs + vec2(px.x, 0.)) - p, d = p - at(uvs - vec2(0., px.y)), u = at(uvs + vec2(0., px.y)) - p;
-  vec3 n = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u));
-  // A 4 x 4 pattern of turns, which the blur below evens out exactly
-  vec2 cell = mod(floor(gl_FragCoord.xy), 4.); float turn = (cell.x * 4. + cell.y) * 2.39996 / 16. * 6.2832;
+  vec3 n = cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u);
+  float nn = dot(n, n);
+  if (!(nn > 0.)) { gl_FragColor = vec4(1.); return; }
+  n *= inversesqrt(nn);
+  vec3 t = normalize(abs(n.y) < .9 ? cross(n, vec3(0., 1., 0.)) : cross(n, vec3(1., 0., 0.)));
+  vec3 b = cross(n, t);
+  // One turn per cell in the same square used by the depth-aware blur.
+  const float side = float(AO_SIDE), samples = side * side;
+  vec2 cell = mod(floor(gl_FragCoord.xy), side);
+  float turn = (cell.x * side + cell.y) * 2.39996 / samples * 6.2832;
+  vec2 dir = vec2(cos(turn), sin(turn));
+  const mat2 spin = mat2(cos(2.39996), sin(2.39996), -sin(2.39996), cos(2.39996));
   float dark = 0.;
-  for (int i = 0; i < 16; i++) {
-    float k = (float(i) + .5) / 16., a = float(i) * 2.39996 + turn, z = 1. - k * .9;
-    vec3 s = vec3(cos(a) * sqrt(1. - z * z), sin(a) * sqrt(1. - z * z), z);
-    vec3 t = normalize(abs(n.y) < .9 ? cross(n, vec3(0., 1., 0.)) : cross(n, vec3(1., 0., 0.)));
+  for (int i = 0; i < AO_SIDE * AO_SIDE; i++) {
+    float k = (float(i) + .5) / samples, z = 1. - k * .9;
+    vec3 s = vec3(dir * sqrt(1. - z * z), z);
+    dir = spin * dir;
     float far = reach * mix(.12, 1., fract(k * 7.13 + .37));
-    vec3 q = p + n * reach * .02 + (t * s.x + cross(n, t) * s.y + n * s.z) * far;
-    vec4 c = toClip * vec4(q, 1.); float there = at(c.xy / c.w * .5 + .5).z;
+    vec3 q = p + n * reach * .02 + (t * s.x + b * s.y + n * s.z) * far;
+    vec4 c = toClip * vec4(q, 1.);
+    // Off-screen samples have no occluder. Clamping repeats the last visible edge.
+    if (any(greaterThanEqual(abs(c.xyz), vec3(c.w)))) continue;
+    float there = at(c.xy / c.w * .5 + .5).z;
     dark += step(q.z + reach * .015, there) * smoothstep(0., 1., reach / max(abs(p.z - there), 1e-4));
   }
-  gl_FragColor = vec4(vec3(1. - dark / 16.), 1.);
+  gl_FragColor = vec4(vec3(1. - dark / samples), 1.);
 }`;
 
 const finishShader = `
 varying vec2 uvs; uniform sampler2D colours, shades, depths; uniform vec2 size; uniform float strength, near, far;
-float away(vec2 p){ float d = texture2D(depths, p).r; return near * far / (far - d * (far - near)); }
+float away(float d){ return near * far / (far - d * (far - near)); }
 void main(){
-  vec4 c = texture2D(colours, uvs); if (c.a <= 0.) discard;
-  float here = away(uvs), sum = 0., weight = 0.;
-  for (int x = -2; x < 2; x++) for (int y = -2; y < 2; y++) {
-    vec2 p = uvs + (vec2(x, y) + .5) / size; float w = max(1e-3, 1. - abs(away(p) - here) / (here * .01));
-    sum += texture2D(shades, p).r * w; weight += w;
+  ivec2 pixel = ivec2(uvs * size), last = ivec2(size) - 1;
+  vec4 c = texelFetch(colours, pixel, 0); if (c.a <= 0.) discard;
+  float depth = texelFetch(depths, pixel, 0).r;
+  float here = away(depth), scale = 100. / here, sum = 0., weight = 0.;
+  // Fetch each cell of the pattern once. Half-texel ties used to skip or double a cell.
+  for (int x = -1; x < AO_SIDE - 1; x++) for (int y = -1; y < AO_SIDE - 1; y++) {
+    ivec2 p = clamp(pixel + ivec2(x, y), ivec2(0), last);
+    float w = max(0., 1. - abs(away(texelFetch(depths, p, 0).r) - here) * scale);
+    sum += texelFetch(shades, p, 0).r * w; weight += w;
   }
   gl_FragColor = vec4(c.rgb / c.a * mix(1., sum / weight, strength), c.a);
-  gl_FragDepth = texture2D(depths, uvs).r;
+  gl_FragDepth = depth;
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   gl_FragColor.rgb *= gl_FragColor.a;
@@ -107,7 +125,7 @@ export function mendShape(geometry) {
 
 export const OVERLAY = 1; // drawing layer for see-through parts
 
-export function createHigh({ renderer, scene, camera, sun, direction, body }) {
+export function createHigh({ renderer, scene, camera, sun, direction, body, compact = false, dense = false }) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.Scene(), eye = new THREE.Camera(), size = new THREE.Vector2();
   quad.frustumCulled = false;
   flat.add(quad);
@@ -120,13 +138,25 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
 
   /* Sun shadows. They are drawn again only when the view changes or the ship has turned a little.
      In between they turn with the ship, so they never slide over it. */
-  const map = 4096, box = new THREE.Box3(), middle = new THREE.Vector3(), turnNow = new THREE.Quaternion();
+  const box = new THREE.Box3(), middle = new THREE.Vector3(), turnNow = new THREE.Quaternion();
   // One set for the ship and one for the hub, so moving between them does not redraw both every time
   const slots = [0, 1].map(() => ({ map: null, dirty: true, at: 0, bias: 0, was: new THREE.Matrix4(), baked: new THREE.Matrix4(), turnWas: new THREE.Quaternion(), sunWas: new THREE.Vector3() }));
   const stale = () => { for (const s of slots) s.dirty = true; };
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  sun.shadow.mapSize.set(map, map);
+  // Keep the HDR and depth buffers at the same resolution. On limited
+  // hardware use a smaller sun map and fewer taps, retaining both effects.
+  let map;
+  function configure() {
+    map = Math.min(compact ? 2048 : 4096, renderer.capabilities.maxTextureSize);
+    sun.shadow.mapSize.set(map, map);
+    for (const material of [shade, finish]) {
+      material.defines.AO_SIDE = compact ? 3 : 4;
+      material.needsUpdate = true;
+    }
+    stale();
+  }
+  configure();
   scene.add(sun.target);
   const aimSun = (local) => {
     box.copy(local).applyMatrix4(body.matrixWorld).getCenter(middle);
@@ -141,13 +171,20 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
     sun.shadow.bias = -0.00015;
   };
 
+  const colourTarget = (w, h) => new THREE.WebGLRenderTarget(w, h, {
+    samples: compact && dense && w * h > 1e6 ? 2 : 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+  });
+  // Match High's colour format for compilation and shadow-only passes. Three resolves the
+  // entire multisampled target after each render, even when the camera sees no geometry.
+  const probe = colourTarget(1, 1);
   const release = () => { main?.depthTexture.dispose(); main?.dispose(); shades?.dispose(); main = shades = null; };
   const ready = () => {
     renderer.getDrawingBufferSize(size);
     if (main && main.width === size.x && main.height === size.y) return;
     release();
-    main = new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType) });
-    shades = new THREE.WebGLRenderTarget(size.x, size.y, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    main = colourTarget(size.x, size.y);
+    // Only one occlusion value is needed per pixel. Retain full resolution at thin edges.
+    shades = new THREE.WebGLRenderTarget(size.x, size.y, { format: THREE.RedFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   };
   // Has the graphics card get a model ready bit by bit, so the page does not freeze when the model first appears.
   // cut: the clipping planes it will be shown with. three.js counts planes from the last thing it drew, so draw a speck first.
@@ -164,7 +201,6 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
       renderer.initTexture(t);
       if (performance.now() - since > 10) { await pause(); since = performance.now(); }
     }
-    if (on) ready();
     const sets = new Map(), add = (o, material) => { // stand-ins, so the model itself stays as it is
       const planes = material.clippingPlanes ?? cut;
       if (!sets.has(planes)) sets.set(planes, []);
@@ -177,7 +213,7 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
     });
     for (const [planes, list] of sets) {
       speck.material.clippingPlanes = planes;
-      renderer.setRenderTarget(on ? main : null);
+      renderer.setRenderTarget(on ? probe : null);
       renderer.render(aside, eye);
       const done = renderer.compileAsync({ traverse: (f) => list.forEach(f), traverseVisible() {} }, camera, scene);
       renderer.setRenderTarget(null);
@@ -225,8 +261,7 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
     let since = performance.now();
     for (const [o, m] of work) {
       const was = m.clippingPlanes, count = renderer.info.programs.length;
-      if (on) ready();
-      renderer.setRenderTarget(on ? main : null);
+      renderer.setRenderTarget(on ? probe : null);
       m.clippingPlanes = cut;
       const one = Object.create(o, { material: { value: m } });
       renderer.compile({ traverse: (f) => f(one), traverseVisible() {} }, camera, m.isMeshDepthMaterial ? shadowPass : scene);
@@ -243,6 +278,11 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
     warm,
     warmCut,
     get on() { return on; },
+    trim() {
+      if (compact) return;
+      compact = true;
+      configure();
+    },
     look,
     set(next) {
       if (on === next) return;
@@ -255,7 +295,8 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
     changed(inside) { if (inside === undefined) stale(); else slots[inside ? 1 : 0].dirty = true; },
     // Textures stay sharp on surfaces seen at an angle
     prepare(m) {
-      for (const t of Object.values(m)) if (t?.isTexture && t.anisotropy < 8) { t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; }
+      const quality = Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
+      for (const t of Object.values(m)) if (t?.isTexture && t.anisotropy < quality) { t.anisotropy = quality; t.needsUpdate = true; }
       m.shadowSide = THREE.DoubleSide;
       m.clipShadows = true;
     },
@@ -274,7 +315,7 @@ export function createHigh({ renderer, scene, camera, sun, direction, body }) {
       if (!bake) sun.shadow.matrix.copy(s.baked).multiply(s.was).multiply(body.matrixWorld.clone().invert());
       if (!bake) return moved;
       s.at = performance.now();
-      renderer.setRenderTarget(main);
+      renderer.setRenderTarget(probe);
       renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, blind);
       renderer.setRenderTarget(null);

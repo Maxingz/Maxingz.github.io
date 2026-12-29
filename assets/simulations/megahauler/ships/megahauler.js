@@ -2,6 +2,8 @@
 // "nodes" are the named groups inside megahauler.glb. "links" are other systems' blocks that the pipes run
 // through, drawn in an orange tint. A pipe shows in every system it connects, so each view is one network.
 export const PIPES = ['conveyors', 'conveyors_production', 'conveyors_air', 'conveyors_shared'];
+// The painted hull is drawn worn, except inside these rooms: [min, max]
+export const WORN = [[-13.8, 63.7, -13.8], [16.3, 71.3, 13.8]];
 export const SYSTEMS = [
   { id: 'all', label: 'Whole ship', text: 'The ship slowly turns to point its solar panels at the sun. Pick a system to see it on its own, or open the main hub to look inside.' },
   { id: 'thrusters', label: 'Thrusters', nodes: ['thrusters', ...PIPES], links: ['storage', 'cargo', 'engine_tanks', 'engines', 'air', 'production'], text: '68 large and 32 small hydrogen thrusters, spaced far apart so a damaged one can’t take out the rest, and the lines that feed them. Orange blocks belong to other systems on the same lines, mainly the hydrogen tanks and generators.' },

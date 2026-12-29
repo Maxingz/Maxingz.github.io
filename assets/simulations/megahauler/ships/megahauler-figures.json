@@ -61,6 +61,7 @@
   ]
  },
  "solar": {
+  "ringPeakMW": 4.48,
   "short": [
    "Up to 4.48 MW with the sun straight above the ring.",
    "On solar power alone, with everyday systems on, the ship gains 2.22 MW.",

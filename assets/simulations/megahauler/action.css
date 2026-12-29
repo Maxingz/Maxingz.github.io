@@ -1,0 +1,72 @@
+/* The action shares the viewer's canvas, view list, tools and full screen. */
+.ship-showing :is(.ship-card,.ship-facts,.ship-labels,.ship-leaders,.ship-hints,.ship-decks){display:none!important}
+.ship-viewer .scene-return,.scene-tip,.timer-box{border:1px solid var(--edge);border-radius:10px;background:var(--glass);color:white;font:500 14px/1.35 "Segoe UI",Arial,sans-serif}
+.scene-overlay{display:contents}
+.ship-viewer .scene-return{position:absolute;right:12px;bottom:12px;color:var(--mint);font-weight:600}
+.ship-viewer .scene-return:hover:not(:disabled){background:var(--navy);border-color:var(--mint)}
+.scene-tip{position:absolute;z-index:2;top:70px;right:12px;width:min(320px,100% - 24px);padding:10px 14px;margin:0;border-left:3px solid var(--accent);background:var(--navy);font-size:13px}
+.ship-playback,.scene-angles,.scene-lap{display:flex;align-items:center;gap:14px}
+.ship-playback{background:var(--navy);color:#fff;flex:none;position:relative;padding:10px 16px;font:500 14px/1.35 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;border-top:1px solid var(--edge)}
+.scene-depth{display:flex;flex-direction:column;gap:2px}
+.scene-depth span{color:var(--soft);font-size:13px}
+.scene-angles{gap:2px}
+.scene-angles button{padding:0 12px;min-height:38px}
+.scene-angles button.scene-following{color:var(--mint);background:#20364a}
+.scene-mining-settings{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;border-top:1px solid var(--edge);padding-top:10px;margin-top:10px;font:600 14px/1.3 "Segoe UI",Arial,sans-serif}
+.scene-mining-settings .ship-pop-title{width:100%;margin-bottom:0}
+.scene-lap{gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scene-lap button,.scene-mining-settings select{border:1px solid var(--edge);background:#1a3047;color:#fff;min-width:35px;min-height:36px;font-size:22px}
+.scene-mining-settings select{margin-left:auto;cursor:pointer;padding:0 8px;border-radius:8px;font:inherit;color-scheme:dark}
+.scene-mining-settings select:focus-visible{outline:2px solid var(--accent)}
+.scene-mining-settings .scene-skip{color:var(--mint);min-height:32px}
+.scene-timer,.scene-timer svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.scene-timer path{stroke:#ffac68;stroke-width:1.6;fill:none;filter:drop-shadow(0 1px 1px #101b2d)}
+.scene-timer circle{fill:#ff9749;stroke:#fff4de;stroke-width:1.5}
+.timer-box{position:absolute;left:0;top:0;width:196px;padding:8px 12px;box-shadow:0 2px 10px #030f231f;background:rgb(13 27 46 / 92%);font-variant-numeric:tabular-nums}
+.timer-box strong,.timer-box span,.timer-box small{display:block}
+.timer-box strong{font-size:13px;color:#ffac68}
+.timer-box span{margin:2px 0;font-weight:600}
+.timer-box small{font-size:12px;color:#c6d7e4}
+.timer-box i{display:none;position:absolute;right:10px;top:6px;font:700 17px/1.2 "Segoe UI",sans-serif;color:#ffac68}
+.timer-away i{display:block}
+.timer-away svg{display:none}
+@media(min-width:961px){
+ .ship-viewer :is(.ship-card,.ship-facts){bottom:calc(12px + var(--playback-height,0px))}
+ .ship-viewer .ship-facts{max-height:calc(100% - var(--playback-height,0px) - 88px)}
+ .ship-viewer .ship-card{max-height:calc(100% - var(--playback-height,0px) - 376px)}
+ .ship-viewer.ship-showing .ship-rail{max-height:calc(100% - var(--playback-height,0px) - 24px);overflow-y:auto}
+ .ship-viewer:is(:fullscreen,.ship-fill):not(.ship-showing) .ship-card{max-height:min(44%,calc(100% - var(--playback-height,0px) - 376px))}
+}
+@media(max-width:960px){
+ .ship-playback{padding:9px 10px;gap:9px;flex-wrap:wrap}
+ .scene-angles button{font-size:13px;padding:0 9px}
+ .ship-viewer .scene-return{font-size:13px;right:8px;bottom:8px}
+ .timer-box{width:170px;padding:6px 9px;font-size:12px}
+ .timer-box strong,.timer-box small{font-size:11px}
+}
+@media(max-width:600px){
+ .scene-angles{width:100%;justify-content:space-between}
+ .scene-depth{font-size:13px;margin-left:5px}
+ .scene-depth span{font-size:12px}
+ .ship-playback{gap:5px}
+}
+@media(max-width:375px){
+ .timer-box{width:158px;padding:4px 7px;line-height:1.16}
+ .timer-box span{margin:1px 0}
+}
+@media(max-width:960px) and (max-height:540px){
+ .ship-playback{padding:4px 8px}
+ .scene-angles button{font-size:12px;min-height:30px;padding:0 7px}
+ .scene-angles{width:auto}
+ .scene-depth{font-size:12px}
+}
+@media(min-width:961px) and (max-height:620px){
+ .ship-viewer:is(:fullscreen,.ship-fill):not(.ship-showing) .ship-card{max-height:44%}
+}
+.scene-ores{position:absolute;inset:0;pointer-events:none;user-select:none;overflow:hidden}
+.scene-ore{position:absolute;left:0;top:0;width:0;height:0;animation:scene-ore .5s ease-out}
+.scene-ore::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ore);box-shadow:0 0 0 1.5px #fff4de}
+.scene-ore b{position:absolute;bottom:12px;left:0;transform:translateX(-50%);padding:5px 9px;border:1px solid var(--edge);border-radius:8px;background:rgb(13 27 46 / 88%);color:#fff;font:600 12px/1.2 "Segoe UI",Arial,sans-serif;white-space:nowrap}
+.scene-beside b{bottom:auto;top:0;left:12px;transform:translateY(-50%)}
+@keyframes scene-ore{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.scene-ore{animation:none}}

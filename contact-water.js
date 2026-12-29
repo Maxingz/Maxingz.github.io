@@ -97,9 +97,6 @@
     disturb(card.baseX + card.x + card.width, 65);
   }
 
-  function updateCeiling() {
-    ceiling = Math.max(0, (header?.getBoundingClientRect().bottom || 0) - page.getBoundingClientRect().top);
-  }
 
   function waterStep(dt) {
     if (motion.matches || water.length < 2) return;
@@ -160,11 +157,93 @@
     }
   }
 
+  // Cache a shaded bubble so hundreds of small highlights cost one blit each.
+  const bead = document.createElement('canvas');
+  bead.width = bead.height = 32;
+  const glass = bead.getContext('2d');
+  const lens = glass.createRadialGradient(16, 16, 0, 16, 16, 15);
+  lens.addColorStop(0, '#fff1');
+  lens.addColorStop(0.73, '#ffea9944');
+  lens.addColorStop(0.91, '#fffde7ea');
+  lens.addColorStop(1, '#b74c1633');
+  glass.fillStyle = lens;
+  glass.beginPath();
+  glass.arc(16, 16, 15, 0, Math.PI * 2);
+  glass.fill();
+  glass.fillStyle = 'white';
+  glass.beginPath();
+  glass.ellipse(11, 9, 5, 2.5, -0.6, 0, Math.PI * 2);
+  glass.fill();
+
+  let fizz = [];
+  function seedFizz() {
+    const count = clamp(Math.round(width * (height - waterline) / 1200), 180, 650);
+    fizz = Array.from({ length: count }, (_, i) => ({
+      // Some bubbles rise in narrow columns, others drift freely.
+      x: i % 3 ? Math.random() * width : (i % 13 + 0.5) * width / 13 + Math.random() * 9,
+      y: waterline + Math.random() * (height - waterline),
+      radius: 1 + Math.random() ** 2.5 * 5.5,
+      phase: Math.random() * Math.PI * 2,
+      speed: 18 + Math.random() * 28,
+    }));
+  }
+
+  function paintFizz(time, dt, surface) {
+    context.save();
+    context.clip();
+    // Soft, shifting pools of light just below the surface.
+    for (let i = 0; i < width / 230 + 1; i++) {
+      const x = i * 230 + 55 * Math.sin(time * 0.62 + i);
+      const y = surface(x) + 40 * Math.sin(i * 5 + time);
+      const glow = context.createRadialGradient(x, y, 0, x, y, 180);
+      glow.addColorStop(0, '#fffbc5a8');
+      glow.addColorStop(1, '#ffdb7300');
+      context.fillStyle = glow;
+      context.fillRect(x - 180, y - 180, 360, 360);
+    }
+    for (const b of fizz) {
+      const x = b.x + Math.sin(time * 1.6 + b.phase) * 6;
+      const level = surface(x);
+      b.y -= dt * (b.speed + b.radius * 9);
+      if (b.y < level - 3) {
+        if (b.radius > 5 && dt) spawnParticle(x, level - 1, false, Math.sin(b.phase) * 23, -60);
+        b.y = height + b.radius;
+      }
+      const r = b.radius * (1 - 0.36 * (b.y - level) / (height - waterline));
+      context.globalAlpha = 0.68 + 0.24 * Math.sin(b.phase);
+      context.drawImage(bead, x - r, b.y - r, r * 2, r * 2);
+    }
+    // Small bubbles cling to submerged corners before peeling away.
+    for (const cube of cards) {
+      if (!cube.ice || !active(cube)) continue;
+      const bottom = cube.baseY + cube.y + cube.height;
+      for (let i = 0; i < 12; i++) {
+        const age = (time * 0.42 + i * 0.37 + cube.phase) % 1;
+        const rise = Math.max(0, age - 0.7) * 110;
+        const x = cube.baseX + cube.x + cube.width * (i / 11) + Math.sin(i + time) * rise * 0.1;
+        const y = bottom - Math.cos(i * 7) * 4 - rise;
+        const r = 1 + age * 2.6;
+        context.globalAlpha = Math.min(0.9, (1 - age) * 6);
+        context.drawImage(bead, x - r, y - r, r * 2, r * 2);
+      }
+    }
+    // A broken collar of foam rides the moving surface.
+    context.globalAlpha = 0.88;
+    for (let x = 0; x < width; x += 4) {
+      const cluster = Math.sin(x / 27 + time * 0.4) + Math.cos(x / 13);
+      const r = 1.8 + cluster * 0.85 + Math.sin(x * 17 + time) * 0.8;
+      if (r < 1) continue;
+      context.drawImage(bead, x, surface(x) + 2 + Math.sin(x) * r, r * 2, r * 2);
+    }
+    context.restore();
+  }
+
   function paint(time, dt) {
+    if (motion.matches) time = dt = 0;
     context.clearRect(0, 0, width, height);
     const surface = (x) => {
       if (motion.matches) return waterline;
-      let y = waterline + Math.sin(x / 105 + time * 0.85) * 4 + Math.sin(x / 49 - time * 0.6) * 2;
+      let y = waterline + Math.sin(x / 105 + time * 0.85) * 6 + Math.sin(x / 49 - time * 0.6) * 2;
       const position = clamp(x / width * (water.length - 1), 0, water.length - 1);
       const index = Math.floor(position);
       y += water[index].y + (water[Math.min(index + 1, water.length - 1)].y - water[index].y) * (position - index);
@@ -178,15 +257,20 @@
     context.lineTo(0, height);
     context.closePath();
     const fill = context.createLinearGradient(0, waterline, 0, height);
-    fill.addColorStop(0, 'rgba(255, 174, 24, 0.62)');
-    fill.addColorStop(0.4, 'rgba(255, 139, 12, 0.74)');
-    fill.addColorStop(1, 'rgba(242, 102, 8, 0.84)');
+    fill.addColorStop(0, '#ffda61');
+    fill.addColorStop(0.12, '#ffb325');
+    fill.addColorStop(0.58, '#ff8a0b');
+    fill.addColorStop(1, '#ed5714');
     context.fillStyle = fill;
     context.fill();
+    paintFizz(time, dt, surface);
     context.beginPath();
     context.moveTo(0, surface(0));
     for (let x = 6; x <= width + 6; x += 6) context.lineTo(Math.min(x, width), surface(Math.min(x, width)));
-    context.strokeStyle = 'rgba(229, 112, 10, 0.8)';
+    context.strokeStyle = '#f7981870';
+    context.lineWidth = 7;
+    context.stroke();
+    context.strokeStyle = '#fff9d3';
     context.lineWidth = 1.5;
     context.stroke();
     paintParticles(dt, time, surface);
@@ -195,15 +279,21 @@
 
   function renderCard(card) {
     if (!active(card)) return;
+    if (card.ice) card.element.style.setProperty('--tilt', card.angle + 'deg');
     card.element.style.setProperty('--float-x', `${card.x}px`);
     card.element.style.setProperty('--float-y', `${card.y}px`);
+  }
+
+  function updateCeiling() {
+    ceiling = Math.max(0, (header?.getBoundingClientRect().bottom || 0) - page.getBoundingClientRect().top);
   }
 
   function contain(card) {
     if (!active(card)) return;
     const minX = 8 - card.baseX;
     const maxX = width - 8 - card.width - card.baseX;
-    const minY = ceiling - card.baseY;
+    // Let loose ice yield above the viewport when a card pushes it up.
+    const minY = (card.ice && card.pointer === null ? -Infinity : ceiling) - card.baseY;
     const maxY = height - 12 - card.height - card.baseY;
     for (const [side, gap, speed] of [
       ['left', card.x - minX, -card.vx], ['right', maxX - card.x, card.vx],
@@ -239,9 +329,10 @@
         }
       }
     }
-    // Keep cards axis-aligned so visible edges and collision bounds agree.
+    // Use axis-aligned bounds for cards and approximate the rounded rotating ice.
     // Repeat the solver to handle a card being pushed against a page edge.
     for (let pass = 0; pass < 12; pass++) {
+      let moved = false;
       bodies.forEach(contain);
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
@@ -252,6 +343,7 @@
           const overlapX = (a.width + b.width) / 2 + 2 - Math.abs(dx);
           const overlapY = (a.height + b.height) / 2 + 2 - Math.abs(dy);
           if (overlapX <= 0 || overlapY <= 0) continue;
+          moved = true;
           const horizontal = overlapX < overlapY;
           const axis = horizontal ? 'x' : 'y';
           const velocity = horizontal ? 'vx' : 'vy';
@@ -277,6 +369,7 @@
           }
         }
       }
+      if (!moved) break;
     }
     cards.forEach(contain);
   }
@@ -299,7 +392,7 @@
         card.vy += ((target - card.y) * 18 - card.vy * 3.1) * dt;
         card.vx += (Math.sin(time * 0.65 + card.phase) * 3 - card.vx * 1.3) * dt;
       } else {
-        const target = Math.sin(time * 1.25 + card.phase) * 3;
+        const target = 0; // Keep links and copy buttons stationary at rest.
         const submerged = clamp((card.baseY + card.y + card.height - waterline) / card.height, 0, 1);
         // Stronger, underdamped buoyancy launches a depressed card past its resting
         // depth. Keep the same target so it settles at the original equilibrium.
@@ -309,7 +402,14 @@
         const waterDamping = card.vy > 0 ? 6 : 0.85;
         const drag = card.vy * (0.25 + submerged * waterDamping) + submerged * 0.00025 * card.vy * Math.abs(card.vy);
         card.vy += (acceleration - drag) * dt;
+        card.vx -= card.x * 6 * dt;
         card.vx *= Math.exp(-(0.2 + submerged * 1.4) * dt);
+        if (Math.abs(card.x) < 0.2 && Math.abs(card.vx) < 1) card.x = card.vx = 0;
+        if (Math.abs(card.y) < 0.2 && Math.abs(card.vy) < 1) card.y = card.vy = 0;
+      }
+      if (card.ice && !motion.matches) {
+        const lean = card.restAngle + 5 * Math.sin(time * 1.4 + card.phase) + clamp(card.vx / 8, -35, 35);
+        card.angle += (lean - card.angle) * dt * 5;
       }
       card.x += card.vx * dt;
       card.y += card.vy * dt;
@@ -393,9 +493,11 @@
     height = bounds.height;
     waterline = (heading.bottom + group.top) / 2 - bounds.top;
     water = Array.from({ length: Math.max(2, Math.ceil(width / 16) + 1) }, () => ({ y: 0, v: 0 }));
+    updateCeiling();
+    seedFizz();
     particles.length = 0;
     impactContacts.clear();
-    updateCeiling();
+
     // A little ice protrudes above the soda; the rest sits below its surface.
     const contentScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
     const cubeCount = clamp(Math.floor(width / (150 * contentScale)), 3, 12);
@@ -403,9 +505,11 @@
       card.enabled = index < cubeCount;
       card.element.hidden = !card.enabled || card.broken;
       if (!active(card)) return;
-      const size = ((width / contentScale < 760 ? 34 : 48) + [4, 12, 0][index % 3]) * contentScale;
-      card.baseX = width * (index + 0.5) / cubeCount - size / 2;
-      card.baseY = waterline - size * 0.62;
+      const size = Math.min(width / cubeCount * 0.58, [39, 53, 32, 46, 55][index % 5] * contentScale);
+      const offset = [0.36, 0.74, 0.23, 0.62, 0.37][index % 5];
+      card.baseX = width * (index + offset) / cubeCount - size / 2;
+      card.baseY = waterline - size * [0.38, 0.47, 0.31][index % 3];
+      card.angle = card.restAngle = [-16, 12, -7, 23, -11][index % 5];
       card.width = card.height = size;
       card.x = card.y = card.vx = card.vy = 0;
       card.wallContacts.clear();
@@ -418,6 +522,7 @@
       const rect = card.element.getBoundingClientRect();
       card.baseX = rect.left - bounds.left - card.x;
       card.baseY = rect.top - bounds.top - card.y;
+      card.x = card.y = 0;
       card.width = rect.width;
       card.height = rect.height;
       card.vx = card.vy = 0;
@@ -445,12 +550,17 @@
     card.element.classList.remove('is-dragging');
     if (card.element.hasPointerCapture(pointer)) card.element.releasePointerCapture(pointer);
     ripple(card);
+    for (let i = 0; i < 16; i++) {
+      const edge = card.baseX + card.x + (i % 2) * card.width;
+      spawnParticle(edge, Math.max(waterline + 20, card.baseY + card.y + Math.random() * card.height),
+        true, (Math.random() - 0.5) * 95, -45);
+    }
     start();
   }
 
   for (const card of cards) {
-    if (card.ice) continue;
     card.element.addEventListener('pointerdown', (event) => {
+      if (!card.ice && event.pointerType === 'touch' && !event.target.closest('.contact-card-heading')) return;
       if (event.button !== 0 || card.pointer !== null || event.target.closest('a, button')) return;
       card.pointer = event.pointerId;
       const bounds = page.getBoundingClientRect();
@@ -491,8 +601,8 @@
       start();
     });
   }
-  window.addEventListener('blur', () => cards.forEach(release));
   window.addEventListener('scroll', start, { passive: true });
+  window.addEventListener('blur', () => cards.forEach(release));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') cards.forEach(release);
   });

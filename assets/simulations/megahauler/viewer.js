@@ -1,3 +1,7 @@
+import { distancePass, attachDistance, collect as collectDistance } from './distance.js?v=cc3e972b3b06';
+import { createRunning, createFans } from './running.js?v=2c053ff748bd';
+import { createWear } from './ship-wear.js?v=569e609e4494';
+import { surfaces, skyFill } from './surfaces.js?v=dbb472109603';
 const root = document.querySelector('#ship-viewer');
 const $ = (s) => root.querySelector(s);
 const canvas = $('.ship-canvas'), poster = $('.ship-poster'), loadButton = $('.ship-load');
@@ -38,7 +42,6 @@ function slowHint(renderer) {
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)) return 'no graphics card';
   if (weakChip(name)) return 'integrated or unknown graphics';
-  if (store.get('ship-measured') === 'light') return 'was slow last time';
   return null;
 }
 let tier = 'high', dead = false;
@@ -46,13 +49,7 @@ const fileFor = (what, t = tier) => root.dataset[t === 'light' ? what + 'Light' 
 const HELP = 'Drag to rotate. Click the model, then scroll to zoom. On a phone, swipe sideways or pinch.';
 
 // What is special about one ship: its systems, room names and a few positions. Each ship has its own file in ships/.
-let SYSTEMS, NODE_NAMES, RENAMED = {}, ADDED = [], ROOM_TEXT = {}, ENGINE_TANKS = [], HEALTH = [], HEALTH_FROM = [], VENTS = [], CAPTION = '', INSIDE = null, FINS = null, SCREENS = null, MINING = null, MEND = false, FILL = 0.74;
-const AXES = [
-  { id: 'off', label: 'Off' },
-  { id: 'x', label: 'Length' },
-  { id: 'z', label: 'Width' },
-  { id: 'y', label: 'Height' },
-];
+let SYSTEMS, NODE_NAMES, RENAMED = {}, ADDED = [], ROOM_TEXT = {}, ENGINE_TANKS = [], HEALTH = [], HEALTH_FROM = [], VENTS = [], CAPTION = '', INSIDE = null, FINS = null, SCREENS = null, MINING = null, MEND = false, WORN = null, FILL = 0.74;
 
 function fail(message) {
   // Give the page back first, in case the viewer was filling the window
@@ -103,16 +100,16 @@ async function start() {
   let renderer;
   try {
     const THREE = await unlessStuck(() => import('three'));
-    const [{ OrbitControls }, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, { createSpace, SUN }, { createHigh, OVERLAY, mendShape }] = await unlessStuck(() => Promise.all([
+    const [{ OrbitControls }, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, { createSpace }, { createHigh, OVERLAY, mendShape }] = await unlessStuck(() => Promise.all([
       import('three/addons/controls/OrbitControls.js'),
       import('three/addons/loaders/GLTFLoader.js'),
       import('three/addons/libs/meshopt_decoder.module.js'),
       import('three/addons/environments/RoomEnvironment.js'),
-      import('./space.js?v=3f06a82b9b4c'),
-      import('./high.js?v=46d666f64b69'),
+      root.dataset.activity ? {} : import('./space.js?v=e533e3d50013'),
+      import('./high.js?v=6ca38ed6f4e4'),
     ]));
-    ({ SYSTEMS, NODE_NAMES, RENAMED = {}, ADDED = [], ROOM_TEXT = {}, ENGINE_TANKS = [], HEALTH = [], HEALTH_FROM = [], VENTS = [], CAPTION = '', INSIDE = null, FINS = null, SCREENS = null, MINING = null, MEND = false, FILL = 0.74 } = await unlessStuck(() => import(new URL(root.dataset.ship, document.baseURI).href)));
-    const createMining = MINING && (await unlessStuck(() => import('./mining.js?v=944babe59102'))).createMining;
+    ({ SYSTEMS, NODE_NAMES, RENAMED = {}, ADDED = [], ROOM_TEXT = {}, ENGINE_TANKS = [], HEALTH = [], HEALTH_FROM = [], VENTS = [], CAPTION = '', INSIDE = null, FINS = null, SCREENS = null, MINING = null, MEND = false, WORN = null, FILL = 0.74 } = await unlessStuck(() => import(new URL(root.dataset.ship, document.baseURI).href)));
+    const createMining = MINING && (await unlessStuck(() => import('./mining.js?v=205113582576'))).createMining;
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     // A picture for the ship's screens. Without the file, or if it is slow, the screens stay as they are.
@@ -123,22 +120,28 @@ async function start() {
       setTimeout(done, 5000, null);
       image.src = new URL(SCREENS.image, new URL(root.dataset.ship, document.baseURI)).href;
     });
-    const lightScreens = async (model) => {
+    const lightScreens = async (model, light) => {
       const image = await picture;
       if (!image) return model;
       const parent = new THREE.Group();
       parent.name = 'other';
-      for (const { at, size: [w, h] } of SCREENS.places) {
+      const boards = new Map();
+      const makeBoard = (w, h) => {
         const page = document.createElement('canvas'), c = page.getContext('2d');
-        page.height = 1024;
-        page.width = Math.round((1024 * w) / h);
+        page.height = light ? 384 : 1024;
+        page.width = Math.round((page.height * w) / h);
         c.fillStyle = SCREENS.dark;
         c.fillRect(0, 0, page.width, page.height);
         const s = Math.min(page.width / image.width, page.height / image.height); // whole picture, never stretched
         c.drawImage(image, (page.width - image.width * s) / 2, (page.height - image.height * s) / 2, image.width * s, image.height * s);
         const map = new THREE.CanvasTexture(page);
         map.colorSpace = THREE.SRGBColorSpace;
-        map.anisotropy = 8;
+        map.anisotropy = light ? 2 : 8;
+        return map;
+      };
+      for (const { at, size: [w, h] } of SCREENS.places) {
+        if (!boards.has(w / h)) boards.set(w / h, makeBoard(w, h));
+        const map = boards.get(w / h);
         const screen = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ name: 'Picture', map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -12 }));
         screen.material.color.setScalar(SCREENS.glow);
         screen.position.set(...at);
@@ -147,21 +150,47 @@ async function start() {
       model.add(parent);
       return model;
     };
-    const load = async (url) => {
+    const load = async (url, level = tier) => {
       // A server that zips files gives the zipped size as the total but counts unzipped bytes, so the website adds the real size: model.glb#bytes
+      const distance = level === 'high' && root.dataset.distance && url === fileFor('model', level)
+        ? getJson(root.dataset.distance).catch(() => null) : null;
       const real = +url.split('#')[1];
       const { scene: model } = await unlessStuck((alive) => loader.loadAsync(url, (e) => {
         const size = real || e.total, total = e.total || size;
         alive(size > 0 && e.loaded >= size);
         showProgress(size && total * Math.min(1, e.loaded / size), total);
       }));
-      return SCREENS ? lightScreens(model) : model;
+      // Major's export groups its drive under Other. Both detail meshes
+      // need the same parent before the flight and inspection copies split.
+      if (NODE_NAMES.has('jump')) {
+        const jump = new THREE.Group();
+        jump.name = 'jump';
+        for (const suffix of ['', '__far']) {
+          const drive = model.getObjectByName('other_LargeJumpDrive' + suffix);
+          if (!drive) continue;
+          drive.traverse(o => { o.name = o.name.replace(/^other_/, 'jump_'); });
+          jump.add(drive);
+        }
+        model.add(jump);
+      }
+      // Prepare both live and inspection materials before cloning the placements.
+      if (distance) attachDistance(model, await distance);
+      surfaces(model, level === 'light');
+      return SCREENS ? lightScreens(model, level === 'light') : model;
     };
     const hint = slowHint(renderer);
-    tier = mode === 'auto' ? (hint ? 'light' : 'high') : mode;
-    const [parts, figures] = await Promise.all([root.dataset.parts, root.dataset.figures].map((url) => (url ? getJson(url).catch(() => null) : null)));
-    const ship = await load(params.get('model') || fileFor('model'));
-    run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, space: createSpace(), SUN, createHigh, createMining, OVERLAY, mendShape, began, hint, parts, figures });
+    tier = mode === 'light' || (mode === 'auto' && (hint || store.get('ship-measured') === 'light')) ? 'light' : 'high';
+    const descriptions = Promise.all([root.dataset.parts, root.dataset.figures].map((url) => (url ? getJson(url).catch(() => null) : null)));
+    const [[parts, figures], ship, activity] = await Promise.all([
+      descriptions,
+      load(params.get('model') || fileFor('model')),
+      root.dataset.activity && unlessStuck(async () => {
+        const { activityFor } = await import('./action.js?v=347c9830c042');
+        return activityFor(root.dataset.activity);
+      }).catch(error => { console.warn('Action unavailable', error); return null; })
+    ]);
+    const SUN = new THREE.Vector3(1, 2, 1.5).normalize();
+    run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, createSpace, SUN, createHigh, createMining, activity, OVERLAY, mendShape, began, hint, parts, figures });
   } catch (error) {
     console.error(error);
     renderer?.dispose();
@@ -169,14 +198,39 @@ async function start() {
   }
 }
 
-function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, space, SUN, createHigh, createMining, OVERLAY, mendShape, began, hint, parts, figures }) {
+function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, createSpace, SUN, createHigh, createMining, activity, OVERLAY, mendShape, began, hint, parts, figures }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.localClippingEnabled = true;
   renderer.autoClear = false;
   const scene = new THREE.Scene();
-  scene.environmentIntensity = 0.55;
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  const sun = new THREE.DirectionalLight('#ffffff', 2);
+  scene.environmentIntensity = .44;
+  const fill = skyFill(scene, NODE_NAMES.has('cutter'));
+  let lighting;
+  function illuminate(level) {
+    fill.visible = level === 'light';
+    if (!fill.visible && !lighting) {
+      const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
+      try { lighting = pmrem.fromScene(room, .04); }
+      finally { pmrem.dispose(); room.dispose(); }
+    }
+    scene.environment = fill.visible ? null : lighting.texture;
+  }
+  illuminate(tier);
+  // Snapshot the original placements before the inspection LOD pass splits
+  // instances. Both modes share this renderer and a single animation loop.
+  let player;
+  if (activity) {
+    try {
+      player = activity({
+        root, renderer, ship, reduced, liveDetail: (model, eye) => liveDetail(model, eye), light: tier === 'light', environment: scene.environment,
+        returnHome: () => switchActivity(true),
+        request: () => request(), playing: () => spin.on,
+        play: on => { spin.on = on; speed.reset(); showMovement(); }
+      });
+    } catch (error) { console.warn('Action unavailable', error); }
+  }
+  const space = player ? null : createSpace(MINING ? 'minax' : FINS ? 'msb' : 'mega', SUN, tier === 'light');
+  const sun = new THREE.DirectionalLight(0xfff4e7, 2.35);
   sun.position.copy(SUN);
   // body holds the ship in its own coordinates; pivot turns it about its middle
   const pivot = new THREE.Group(), body = new THREE.Group();
@@ -282,17 +336,20 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   // On a level with "walls", the shell around it is cut lower than what stands inside
   const wallLocal = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4), wallPlane = wallLocal.clone(), wallCutting = [hubPlane, wallPlane];
   const lowLocal = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4), lowPlane = lowLocal.clone(), lowCutting = [hubPlane, lowPlane]; // rooms whose own ceiling hangs lower than the level's
-  const cuttingOf = (m) => (m.userData.low ? lowCutting : m.userData.wall ? wallCutting : hubCutting);
+  // Only the interior copy gets these planes. Free cuts use the normal plane.
+  const roofPlane = hubPlane.clone();
+  const roofCut = [hubPlane, roofPlane], roofWallCut = [hubPlane, wallPlane, roofPlane];
+  const cuttingOf = ({ userData: part }) => {
+    if (part.roof) return part.wall ? roofWallCut : roofCut;
+    if (part.low && !(part.inset && hubCut.seam != null)) return lowCutting;
+    return part.wall ? wallCutting : hubCutting;
+  };
   const ghost = new THREE.MeshBasicMaterial({ color: '#7fb6e6', transparent: true, opacity: 0.045, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const faint = new THREE.MeshBasicMaterial({ color: '#bff0dc', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   // Blocks of other systems that this system runs through
   const link = new THREE.MeshBasicMaterial({ color: '#ffb066', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.FrontSide });
   const materials = new Set([ghost, faint, link]);
   const cutTint = { value: new THREE.Color(0.16, 0.055, 0.015) };
-  // Only outward faces are drawn. Where two blocks touch, the hidden back of one would otherwise flicker
-  // through the front of the other. Thin sheets such as leaves and glass keep both sides.
-  const thin = /leaf|leaves|branch|bush|grass|plant|flower|glass/i;
-  // While a cut is on, inner faces are drawn too, slightly behind and in a flat tint, so they read as a cut surface.
   const backs = new Map(); // material -> its inner-face version
   const innerOf = (m) => {
     if (!backs.has(m)) {
@@ -316,9 +373,6 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     if (materials.has(m)) return;
     materials.add(m);
     m.userData.hub = object !== ship;
-    if (!m.transparent && !thin.test(m.name)) m.side = THREE.FrontSide;
-    if (/ScreenArea$/.test(m.name)) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -8 }); // some screens have stickers just behind them
-    if (/decal/i.test(m.name)) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
     if (level === 'high') extra.prepare(m);
   }));
   const drawInner = () => {
@@ -360,11 +414,17 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   };
   let owed = false, slidAt = -1e4; // a shadow picture put off for a moment; when a cut was last moved
   let thinning = true; // only switched off to compare pictures
+  const corners = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(
+    (i & 1 ? shipBox.max : shipBox.min).x, (i & 2 ? shipBox.max : shipBox.min).y,
+    (i & 4 ? shipBox.max : shipBox.min).z));
   const thinOut = () => {
     const undo = [], spare = Math.max(2.5, camera.position.distanceTo(controls.target) * 0.08);
     scene.updateMatrixWorld();
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // If the complete hull fits, no individual instance can leave the frustum.
+    if (!hub?.visible && !shipCut && corners.every(p =>
+      view.containsPoint(ballAt.copy(p).applyMatrix4(body.matrixWorld)))) return () => {};
     body.traverseVisible((m) => {
       if (!m.isInstancedMesh || !m.count) return;
       const l = listOf(m), e = m.matrixWorld.elements, grow = m.matrixWorld.getMaxScaleOnAxis(), planes = [...view.planes, ...(m.material.clippingPlanes ?? [])];
@@ -398,11 +458,16 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const paint = (inside = state.inside) => {
     const inner = () => { if (inside ? hubCut.axis !== 'off' : shipCut) drawInner(); };
     const slow = pace > 22 && !(fins && !inside && fins.at === lastDraw); // the solar fins shade themselves if their shadows lag
+    const restore = !inside && !shipCut && (tier === 'light' || root.dataset.distance)
+      ? distancePass(ship, camera, canvas.height) : null;
     owed = extra.on && !!extra.shadows(inside ? hubBox : shipBox, inside, slow ? Math.min(250, Math.max(120, pace * 3)) : 0, performance.now() - slidAt < 400);
+    if(space)space.lightHull(scene,sun,fill,inside?0:smooth(spin.reflection));
+    wear?.aim(inside);
     const putBack = thinning ? thinOut() : () => {};
     if (extra.on) extra.paint(inner, inside ? 1.6 : 4);
     else { inner(); renderer.render(scene, camera); }
     putBack();
+    restore?.();
   };
   // Fit the depth range closely around what is shown: a wide range makes nearby surfaces flicker
   const eye = new THREE.Vector3();
@@ -420,7 +485,8 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const FULL = 2.5e6, BIG = 70; // triangles, and pixels
   const lods = new Map(); // model -> its pairs
   const frustum = new THREE.Frustum(), lodView = new THREE.Matrix4(), lodAt = new THREE.Vector3(), lodBall = new THREE.Sphere();
-  const pairUp = (object) => {
+  const livePairs = new WeakMap();
+  const pairUp = (object, live = false) => {
     // The loader adds _1, _2 and so on to the parts of one block
     const pairs = [], byName = new Map();
     object.traverse((o) => {
@@ -433,7 +499,12 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     });
     byName.forEach((far, name) => {
       const full = name.endsWith('__far') && byName.get(name.slice(0, -5));
-      if (!full) return;
+      if (!full || (live && /defences:|Propeller|Turret|_Barrels|LargeRailgun/.test(name))) return;
+      if (live) for (const m of full) {
+        // A multi-material block has a group above its separate meshes.
+        for (let p = m.parent; p && !NODE_NAMES.has(p.name); p = p.parent) p.visible = true;
+        m.visible = false;
+      }
       const all = far[0].instanceMatrix.array.slice(), n = far[0].count, box = new THREE.Box3();
       for (const m of [...far, ...full]) { m.count = n; m.computeBoundingSphere(); // around every place, or blocks vanish when switched
         m.geometry.computeBoundingBox(); }
@@ -445,6 +516,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       for (let i = 0; i < n; i++) spots.push(middle.clone().applyMatrix4(lodView.fromArray(all, i * 16)));
       pairs.push({ name, far, full, all, n, lists, spots, size: box.getSize(new THREE.Vector3()).length(), cost: full.reduce((s, m) => s + m.geometry.index.count / 3, 0), chosen: new Set() });
     });
+    if (live) { livePairs.set(object, pairs); return; }
     lods.set(object, pairs);
     levelShown = null;
   };
@@ -454,8 +526,8 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       const near = p.chosen.has(i), to = p.lists[near ? 0 : 1].array, k = near ? a++ : b++;
       for (let j = 0; j < 16; j++) to[k * 16 + j] = p.all[i * 16 + j];
     }
-    for (const m of p.full) m.count = a;
-    for (const m of p.far) m.count = b;
+    for (const m of p.full) { m.count = a; m.visible = a !== 0; }
+    for (const m of p.far) { m.count = b; m.visible = b !== 0; }
     for (const l of p.lists) l.needsUpdate = true;
   };
   /* Inside, the choice depends on the level only, never on the camera, so nothing changes while looking around:
@@ -489,7 +561,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     wholes = [];
   };
   const showWhole = () => {
-    const deck = INSIDE && deckNow(), top = deck && (deck.inner ?? deck.top);
+    const deck = deckNow(), top = deck && (deck.inner ?? deck.top);
     if (slide.from) { // both levels keep theirs, and each grows out of the moving cut or sinks into it
       if (deck && wholeFor !== levelShown) { // full detail moved to another level: copy the blocks again as they are now
         const decks = new Set([...wholes.map((s) => s.deck), deck]);
@@ -504,7 +576,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       }
       return;
     }
-    const at = deck && Math.abs(cutHeight() - top) < 0.4 ? deck : null, key = hub.uuid + (at ? at.label : null);
+    const at = deck && Math.abs(cutHeight() - top) < 0.4 ? deck : null, key = hub.uuid + (at ? at.label : null) + (hubCut.seam != null);
     if (wholeFor === key) return;
     wholeFor = key;
     dropWholes();
@@ -518,6 +590,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     const blocks = new Map(), box = new THREE.Box3(), toBody = body.matrixWorld.clone().invert(), place = new THREE.Matrix4(), one = new THREE.Matrix4();
     hub.traverseVisible((m) => { // the parts of one block are judged together
       if (!m.isInstancedMesh || !m.count || m.material.userData.wall || m.name.endsWith('_whole')) return;
+      if (!INSIDE && !m.material.userData.equipment) return;
       const id = m.parent.uuid + m.name.replace(/_\d+$/, '');
       blocks.set(id, [...(blocks.get(id) ?? []), m]);
     });
@@ -528,7 +601,10 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       for (let i = 0; i < first.count; i++) {
         first.getMatrixAt(i, one);
         box.copy(all).applyMatrix4(one.premultiply(place));
-        if (box.min.y < top - 0.6 && box.max.y > top + 0.6) { tall.push(i); reach = Math.max(reach, box.max.y + 0.05); }
+        // Restore only equipment rooted below this seam. Raising the shared
+        // plane even a millimetre exposes the bottom of the next gyro.
+        const restore = first.material.userData.equipment && hubCut.seam != null && box.max.y > top - .35;
+        if (box.min.y < top - 0.6 && (restore || (INSIDE && box.max.y > top + 0.6))) { tall.push(i); reach = Math.max(reach, box.max.y + 0.05); }
       }
       if (tall.length) for (const m of parts) {
         const skin = m.material.clone();
@@ -536,6 +612,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
         const whole = new THREE.InstancedMesh(m.geometry, skin, tall.length);
         tall.forEach((i, k) => { m.getMatrixAt(i, one); whole.setMatrixAt(k, one); });
         Object.assign(whole, { castShadow: m.castShadow, receiveShadow: m.receiveShadow, name: m.name + '_whole' });
+        skin.userData.hub = false; // both faces follow this block’s own sliding plane
         whole.userData.solid = skin;
         whole.position.copy(m.position); whole.quaternion.copy(m.quaternion); whole.scale.copy(m.scale);
         pieces.push(whole);
@@ -545,28 +622,38 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     hub.updateMatrixWorld(true);
     return { deck, top, reach, pieces, local, plane };
   };
-  const chooseNear = (object, off = false) => {
-    const pairs = lods.get(object);
+  const chooseNear = (object, off = false, eye = camera, live = false) => {
+    const pairs = (live ? livePairs : lods).get(object);
     if (!pairs?.length) return;
     if (object === hub) { chooseLevel(pairs); return; }
-    const wish = [], scale = canvas.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    frustum.setFromProjectionMatrix(lodView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const height = Math.min(canvas.height, canvas.clientHeight);
+    const wish = [], big = live ? 105 : BIG, scale = height / (2 * Math.tan(THREE.MathUtils.degToRad(eye.fov / 2)));
+    frustum.setFromProjectionMatrix(lodView.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
     if (!off) for (const p of pairs) {
       const m = p.full[0];
       if (m.material !== m.userData.solid) continue; // see-through systems never need the full version
       for (let i = 0; i < p.n; i++) {
         lodAt.copy(p.spots[i]).applyMatrix4(m.matrixWorld);
-        const px = (p.size * scale) / Math.max(1, lodAt.distanceTo(camera.position) - p.size / 2);
-        if (px < (p.chosen.has(i) ? BIG * 0.85 : BIG) || !frustum.intersectsSphere(lodBall.set(lodAt, p.size / 2))) continue;
+        const px = (p.size * scale) / Math.max(1, lodAt.distanceTo(eye.position) - p.size / 2);
+        if (px < (p.chosen.has(i) ? big * 0.85 : big) || !frustum.intersectsSphere(lodBall.set(lodAt, p.size / 2))) continue;
         if (m.material.clippingPlanes?.some((c) => c.distanceToPoint(lodAt) < -p.size / 2)) continue; // cut away
         wish.push([px * (p.chosen.has(i) ? 1.1 : 1), p, i]);
       }
     }
     wish.sort((a, b) => b[0] - a[0]);
     const next = new Map(pairs.map((p) => [p, new Set()]));
-    let left = FULL;
+    let left = live ? 850000 : FULL;
     for (const [, p, i] of wish) if (p.cost <= left) { left -= p.cost; next.get(p).add(i); }
     for (const [p, set] of next) if (set.size !== p.chosen.size || [...set].some((i) => !p.chosen.has(i))) { p.chosen = set; share(p); }
+  };
+
+  // In flight, use the same per-instance selection as the inspector. Props
+  // and gun parts own their matrices and must stay out of this pass.
+  const liveDetail = (model, eye) => {
+    if (tier === 'light') return distancePass(model, eye, canvas.height);
+    if (!livePairs.has(model)) pairUp(model, true);
+    model.updateWorldMatrix(true, true);
+    chooseNear(model, false, eye, true);
   };
 
   /* ---------- camera ---------- */
@@ -577,8 +664,20 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const radius = shipBox.getSize(new THREE.Vector3()).length() / 2;
   const camera = new THREE.PerspectiveCamera(35, 1, radius / 200, radius * 20);
   camera.layers.enable(OVERLAY);
-  const extra = createHigh({ renderer, scene, camera, sun, direction: SUN, body });
+  const compact = !!hint && hint !== 'slow connection' && hint !== 'data saver';
+  const extra = createHigh({ renderer, scene, camera, sun, direction: SUN, body, compact, dense: !!root.dataset.distance });
+  // Thrusters run in the views that show them. The placements are read before the near and far versions are dealt out.
+  let running = createRunning(ship, { layer: OVERLAY, flying: !!player || !!MINING, lifts: player?.lifts, flames: MINING?.flames }), turnFans = null;
+  body.add(running.group);
+  const wear = WORN && createWear({ scene, body, sun, box: shipBox, rooms: WORN });
+  wear?.paint(ship, tier === 'light', running.list);
   prepare(ship);
+  turnFans = createFans(ship, lods.get(ship), share);
+  if (tier === 'high' && root.dataset.distance) collectDistance(ship);
+  const rig = NODE_NAMES.has('cutter');
+  if (rig) camera.up.set(0,0,1);
+  const toY = new THREE.Quaternion().setFromUnitVectors(camera.up, new THREE.Vector3(0,1,0));
+  const fromY = toY.clone().invert();
   const controls = new OrbitControls(camera, canvas);
   canvas.style.touchAction = 'pan-y'; // OrbitControls blocks touch scrolling by default
   controls.enablePan = false;
@@ -591,7 +690,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const upright = new THREE.Quaternion(), facingSun = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), SUN);
   const roll = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
   const saved = store.get('ship-movement');
-  const spin = { on: saved ? saved === 'on' : !reduced.matches, clock: 0, speed: 0, level: 0, last: 0 };
+  const spin = { reflection:1, on: saved ? saved === 'on' : !reduced.matches, clock: 0, speed: 0, level: 0, last: 0 };
   const smooth = (t) => t * t * (3 - 2 * t);
   const turned = (clock, out) => {
     const TURN = 12, HOLD = 3, DRIFT = 14, away = 0.45;
@@ -626,24 +725,42 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     if (partMark.userData.fin) partMark.rotation.x = fins.angle;
     if (Math.abs(fins.angle - fins.shadow) > 0.002) { fins.shadow = fins.angle; extra.changed(false); }
   };
+  let engineTime = 0; // how long the thrusters have been running
   let pace = 16, beatAt = 0; // how long one picture keeps this computer busy, in ms
   const turnShip = (now) => {
     const dt = Math.min(0.1, (now - spin.last) / 1000 || 0);
     spin.last = now;
-    const still = state.inside || (!!state.room && !fins) || (!!mining && (state.system !== 'all' || state.axis !== 'off'));
+    const still = (rig && (state.axis !== 'off' || !['all','cutting'].includes(state.system))) || state.inside || (!!state.room && !fins && !factsFor?.ringPeakMW) || (!!mining && (state.system !== 'all' || state.axis !== 'off'));
+    const reflection=state.system==='all' && !shipCut && !state.inside ? 1 : 0;
+    spin.reflection=reduced.matches?reflection:spin.reflection+THREE.MathUtils.clamp(reflection-spin.reflection,-dt/.8,dt/.8);
     const want = spin.on && !still ? 1 : 0;
     spin.speed += THREE.MathUtils.clamp(want - spin.speed, -dt * 2.5, dt * 1.2);
     spin.clock += dt * spin.speed;
     // Inside the hub, or close to a part, the ship eases upright and stays still, then eases back on the way out
     const level = still ? 1 : 0;
     spin.level = reduced.matches ? level : spin.level + THREE.MathUtils.clamp(level - spin.level, -dt / 1.1, dt / 1.1);
-    if (mining) mining.step(dt, { clock: spin.clock, power: spin.speed, shown: !still, camera, height: renderer.domElement.height, jump: reduced.matches });
+    // Also on a sliced whole ship, which this copy stands in for while the flight goes on
+    const firing = !rig && !state.inside && (seen.nodes ? seen.nodes.includes('thrusters') : !!player);
+    running.step(dt, { on: firing, part: partNow, climb: player?.climb ?? 0, push: mining?.push(spin.clock), time: engineTime += spin.on ? dt : 0, cut: shipCut ? localPlane : null, jump: reduced.matches });
+    if (player && !state.inside) turnFans?.((player ? player.time : engineTime) * Math.PI * 2 / 34); // the flight takes 34 seconds
+    if (player) {
+      // Course motion lives in the world. Keep the positions used for labels
+      // and deck cuts in blueprint coordinates, with no second model spin.
+      spin.speed = 0;
+    } else if (mining) mining.step(dt, { clock: spin.clock, power: spin.speed, shown: !still, camera, height: renderer.domElement.height, jump: reduced.matches });
+    else if (rig) {
+      // The head rotates about the exported bearing. Return to the saved pose for a labelled close-up.
+      const head = ship.getObjectByName('cutter');
+      const angle = -spin.clock * Math.PI / 15;
+      const next = angle - Math.atan2(Math.sin(angle), Math.cos(angle)) * smooth(spin.level);
+      if (Math.abs(head.rotation.z - next) > .0001) { head.rotation.z = next; extra.changed(false); }
+    }
     else if (fins) turnFins(smooth(spin.level), now);
     else turned(spin.clock, pivot.quaternion).slerp(upright, smooth(spin.level));
     pivot.updateMatrixWorld(true);
     plane.copy(localPlane).applyMatrix4(body.matrixWorld);
     hubPlane.copy(hubLocal).applyMatrix4(body.matrixWorld); wallPlane.copy(wallLocal).applyMatrix4(body.matrixWorld); lowPlane.copy(lowLocal).applyMatrix4(body.matrixWorld);
-    return want > 0 || spin.speed > 0 || spin.level !== level || !!mining?.state.busy;
+    return running.busy || (firing && spin.on) || !player && (spin.reflection!==reflection || want > 0 || spin.speed > 0 || spin.level !== level || !!mining?.state.busy);
   };
 
   /* ---------- moving between the ship and the hub ----------
@@ -657,9 +774,43 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   /* From one level to another the cut slides, in the same time as the camera. Heights are in ship metres:
      h is the cut, w where the walls stop, l where rooms with a low ceiling are cut. now is what is shown. */
   const slide = { from: null, goal: null, now: null, deck: null, at: 0, began: 0 };
+  // Select named blocks, never a whole material shared with a wall or another system.
+  const interiorSkins = object => {
+    const variants = new Map();
+    object.traverse(o => {
+      if (!o.isMesh) return;
+      const name = o.parent.name + ' ' + o.name;
+      // Preserve full cases on freestanding equipment that just crosses a
+      // preset. wholeOf checks each instance against the actual deck seam.
+      const equipment = /LargeBlockGyro|LargeHydrogenEngine|LargeRefinery|LargeBlockLargeGenerator|LargeBlockLargeContainer/.test(name)
+        || /LargeBlockBatteryBlock|LargeHydrogenTank|LargeAssemblerIndustrial|OxygenGenerator|LargeNanobotBuildAndRepairSystem/.test(name)
+        || /LargePiston(Base|Top)|PistonSubpart|LargeShipMergeBlock/.test(name)
+        || /LargeBlock(Lockers|WeaponRack|LabCabinet|HalfBed|CryoChamber)|VendingMachine|FoodDispenser/.test(name);
+      // Trim the overhead shells, but retain the inset units' front frames.
+      // The soffit and low-room planes both cut through those frames.
+      const inset = /LargeBlockInset(Kitchen|PlantCouch|Bookshelf|Aquarium|EntertainmentCorner|Bed)|InsetRefillStation/.test(name);
+      const roof = /Corridor|PassageSciFi|LargeBlockInsetLight|LargeNeonTubes|LargeBlockLight_1corner|Shower|BathroomOpen/.test(name);
+      if (!equipment && !roof && !(inset && o.material.userData.low)) return;
+      const lowInset = inset && /InsetBed|InsetRefillStation/.test(name);
+      const key = o.material.uuid + (equipment ? 'machine' : roof ? 'roof' : lowInset ? 'lowInset' : 'inset');
+      if (!variants.has(key)) {
+        const skin = o.material.clone();
+        Object.assign(skin.userData, { equipment, roof });
+        if (inset) {
+          // Beds and refill stations still use the low plane for manual cuts.
+          skin.userData.low = lowInset;
+          skin.userData.inset = true;
+        }
+        variants.set(key, skin);
+      }
+      o.material = variants.get(key);
+    });
+  };
   const cutGoal = () => {
     const pad = (hubBox.max.y - hubBox.min.y) * 0.002;
-    return { h: THREE.MathUtils.lerp(hubBox.min.y - pad, hubBox.max.y + pad, hubCut.at / 100), w: hubCut.walls || 1e4, l: hubCut.low || 1e4 };
+    const h = THREE.MathUtils.lerp(hubBox.min.y - pad, hubBox.max.y + pad, hubCut.at / 100);
+    const seam = hubCut.seam;
+    return { h, roof: seam == null ? h : seam - .58, w: hubCut.walls || 1e4, l: hubCut.low || 1e4 };
   };
   const stepSlide = (now) => {
     if (hubCut.axis !== 'y' || hubCut.flip) { slide.from = slide.now = null; return; }
@@ -669,7 +820,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       const { from } = slide, t = Math.min(1, (now - (slide.began ||= now)) / 2000), e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; // the camera's own pace
       const up = goal.h > from.h, low = up ? from : goal, high = up ? goal : from, s = up ? e : 1 - e, lerp = THREE.MathUtils.lerp, h = lerp(low.h, high.h, s);
       // The lower level's walls grow up to the cut first, so nothing of the upper level is shown without its floor
-      if (t < 1) { slide.now = { h, w: lerp(Math.min(low.w, low.h), Math.min(h, high.w), smooth(Math.min(1, s / 0.3))), l: lerp(Math.min(low.l, low.h), Math.min(high.l, high.h), s) }; }
+      if (t < 1) { slide.now = { h, roof: lerp(low.roof, high.roof, s), w: lerp(Math.min(low.w, low.h), Math.min(h, high.w), smooth(Math.min(1, s / 0.3))), l: lerp(Math.min(low.l, low.h), Math.min(high.l, high.h), s) }; }
       else slide.from = null;
       if (!slide.from || now - move.shadedAt > 120) { extra.changed(true); move.shadedAt = now; }
     }
@@ -682,8 +833,9 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   };
   // Puts one of the two models in place for drawing
   const stage = (inside) => {
-    for (const meshes of groups.values()) for (const m of meshes) m.visible = !inside && m.userData.show;
+    for (const meshes of groups.values()) for (const m of meshes) m.visible = !inside && m.userData.show && (!m.isInstancedMesh || m.count > 0);
     if (hub) hub.visible = inside;
+    running.group.visible &&= !inside;
     if (mining) mining.group.visible = !inside && mining.state.show > 0;
     vents.visible = !inside && seen.id === 'air' && !state.room;
     partMark.visible = !inside && !!partNow;
@@ -695,7 +847,16 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     stage(inside);
     renderer.clear();
     fitDepth(inside);
-    space.render(renderer, camera, inside);
+    if (player) {
+      const live = player.draw(railWidth, {
+        camera, target: controls.target, inside, system: state.system, room: state.room,
+        shown: seen, axis: state.axis, plane, panels
+      });
+      if (live) {
+        if (partMark.visible) renderer.render(partMark,camera);
+        return;
+      }
+    } else space.render(renderer, camera, inside, spin.clock);
     renderer.clearDepth();
     paint(inside);
   };
@@ -739,6 +900,10 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       lowLocal.constant = l < 1e4 ? THREE.MathUtils.lerp(hubBox.max.y, l, opened) : 1e4;
       hubPlane.copy(hubLocal).applyMatrix4(body.matrixWorld);
       wallPlane.copy(wallLocal).applyMatrix4(body.matrixWorld); lowPlane.copy(lowLocal).applyMatrix4(body.matrixWorld);
+      roofPlane.copy(hubPlane);
+      if (slide.now) {
+        roofPlane.constant += opened * (slide.now.roof - slide.now.h);
+      }
       // Sunlight follows the opening roof, a few times a second while it slides
       if (opened !== move.opened && (now - move.shadedAt > 120 || opened === 1 || opened === 0)) { extra.changed(true); move.shadedAt = now; move.opened = opened; }
     }
@@ -758,30 +923,51 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   };
 
   let visible = true, frame = 0, flight = null, dragging = false, lastDraw = 0;
-  let drawnAt = 0; // when the last frame was drawn, if it asked for this one
+  const period = 1000 / 30;
+  let drawnAt = 0, nextDraw = 0; // only consecutive, requested frames count
   const draw = (now) => {
     frame = 0;
     if (beatAt && now - beatAt < 300) pace += (now - beatAt - pace) * 0.2;
     beatAt = 0;
     if (!visible || warming) { drawnAt = 0; return; }
     const busy = flight || dragging || controls.busy || moving();
-    if (!busy && now - lastDraw < 30) { request(); return; } // about 30 frames a second is plenty for slow drift
+    // Advance a deadline instead of rounding every interval up to a refresh.
+    // At 75 Hz this alternates two and three refreshes per frame.
+    if (!busy && drawnAt && now + .5 < nextDraw) { request(); return; }
+    nextDraw = busy || !drawnAt ? now + period : Math.max(now, nextDraw + period);
     lastDraw = now;
-    if (drawnAt && !moving()) watchSpeed(now - drawnAt, now, busy);
+    if (drawnAt && !moving() && !hubLoading) watchSpeed(now - drawnAt, now, busy);
     drawnAt = 0;
-    const turning = turnShip(now);
+    const underway = player?.advance(now);
+    if (player?.active) {
+      player.draw(railWidth);
+      if (underway) { drawnAt = now; request(); }
+      return;
+    }
+    const turning = turnShip(now) || underway;
     follow();
     if (flight) flight(now);
     controls.busy = controls.update() && controls.enableDamping;
+    player?.level(camera);
     saySun(now);
     camera.updateMatrixWorld();
-    if (move.at < 1) chooseNear(ship);
+    if (move.at < 1 && (!player || (!rig && (state.room || state.axis !== 'off')))) chooseNear(ship);
     if (hub) stepSlide(now);
     if (hub && move.at > 0) { chooseNear(hub); showWhole(); }
     const crossing = drawView(now);
     beatAt = now;
     const gliding = placeLabels();
-    if (crossing || flight || turning || controls.busy || gliding || owed) { drawnAt = now; request(); }
+    if (crossing || flight || turning || controls.busy || owed) { drawnAt = now; request(); }
+    else if (gliding) glideLabels();
+  };
+  // Paused models have a complete frame. Settle DOM labels without redrawing it.
+  let labelFrame = 0;
+  const glideLabels = () => {
+    if (labelFrame || frame || !visible || warming || player?.active) return;
+    labelFrame = requestAnimationFrame(() => {
+      labelFrame = 0;
+      if (!frame && visible && !warming && !player?.active && placeLabels()) glideLabels();
+    });
   };
   let warming = true; // the first picture waits until the ship is ready
   const request = () => { if (!frame && visible) frame = requestAnimationFrame(draw); };
@@ -792,11 +978,19 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   // Drop leftover spin so keys and reset land exactly where asked
   const settle = () => { const d = controls.enableDamping; controls.enableDamping = false; controls.update(); controls.enableDamping = d; };
 
-  const HOME = new THREE.Vector3(...(MINING?.view ?? [1, 0.55, 1.3])).normalize();
+  const HOME = new THREE.Vector3(...(MINING?.view ?? (rig ? [1.4, .85, -1.1] : player ? [1.32, .73, -1.12] : [1, .55, 1.3]))).normalize();
   // The camera looks at a point on the ship and goes along with it as the ship turns
   const anchor = new THREE.Vector3(), anchorNow = new THREE.Vector3(), anchorWas = new THREE.Vector3();
+  const anchorOffset = (p, part) => {
+    if (player && rig && !state.inside) p.add(player.offset(state.system, part));
+    return p;
+  };
   const follow = () => {
-    anchorNow.copy(anchor).applyMatrix4(body.matrixWorld);
+    if (player && rig && partNow && !state.inside) {
+      anchorOffset(boxOf(partNow).getCenter(partMark.position), state.room);
+      partMark.rotation.z = player.angle(state.system, state.room);
+    }
+    anchorOffset(anchorNow.copy(anchor), state.room).applyMatrix4(body.matrixWorld);
     if (!flight) {
       anchorWas.subVectors(anchorNow, anchorWas);
       controls.target.add(anchorWas);
@@ -808,21 +1002,21 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const fly = (target, direction, size, fill = 0.62, jump = false) => {
     settle();
     anchor.copy(target);
-    anchorNow.copy(anchor).applyMatrix4(body.matrixWorld);
+    anchorOffset(anchorNow.copy(anchor), state.room).applyMatrix4(body.matrixWorld);
     anchorWas.copy(anchorNow);
     const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
-    const half = Math.min(halfV, Math.atan(Math.tan(halfV) * camera.aspect * clearWidth()));
+    const half = Math.min(halfV, Math.atan(Math.tan(halfV) * camera.aspect * (player ? 1 : clearWidth())));
     const distance = (size / Math.sin(half)) * fill;
     controls.minDistance = size * 0.35;
     controls.maxDistance = Math.max(size * 6, distance * 1.5);
     const from = camera.position.clone().sub(controls.target), to = direction.clone().multiplyScalar(distance);
-    const a = new THREE.Spherical().setFromVector3(from), b = new THREE.Spherical().setFromVector3(to);
+    const a = new THREE.Spherical().setFromVector3(from.applyQuaternion(toY)), b = new THREE.Spherical().setFromVector3(to.applyQuaternion(toY));
     if (Math.abs(b.theta - a.theta) > Math.PI) a.theta += Math.sign(b.theta - a.theta) * Math.PI * 2;
     const startTarget = controls.target.clone(), endTarget = anchorNow;
     const place = (t) => {
       controls.target.lerpVectors(startTarget, endTarget, t);
       const s = new THREE.Spherical(a.radius * (b.radius / a.radius) ** t, THREE.MathUtils.lerp(a.phi, b.phi, t), THREE.MathUtils.lerp(a.theta, b.theta, t));
-      camera.position.setFromSpherical(s).add(controls.target);
+      camera.position.setFromSpherical(s).applyQuaternion(fromY).add(controls.target);
       camera.lookAt(controls.target);
     };
     if (jump || reduced.matches) { flight = null; place(1); controls.update(); request(); return; }
@@ -846,12 +1040,12 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const orbit = (theta, phi, zoom = 1) => {
     flight = null;
     settle();
-    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target).applyQuaternion(toY));
     s.theta += theta;
     s.phi += phi;
     s.radius = THREE.MathUtils.clamp(s.radius * zoom, controls.minDistance, controls.maxDistance);
     s.makeSafe();
-    camera.position.setFromSpherical(s).add(controls.target);
+    camera.position.setFromSpherical(s).applyQuaternion(fromY).add(controls.target);
     controls.update();
     request();
   };
@@ -867,11 +1061,14 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   function apply() {
     const shown = SYSTEMS.find((s) => s.id === state.system);
     if (state.system !== 'hub' || !(state.inside || hubLoading)) seen = shown;
+    // Pipes that would hide the part in a close-up step back to an outline
+    const aside = partsNow().find((p) => p.label === state.room)?.aside;
     for (const [name, meshes] of groups) {
-      const solid = !seen.nodes || seen.nodes.includes(name) || (name === 'health' && HEALTH.length > 0);
+      const back = aside?.includes(name);
+      const solid = !back && (!seen.nodes || seen.nodes.includes(name) || (name === 'health' && HEALTH.length > 0));
       for (const mesh of meshes) {
         mesh.userData.show = name !== 'health' || !HEALTH.length || seen.id === 'air';
-        mesh.material = solid ? mesh.userData.solid : seen.faint?.includes(name) ? faint : seen.links?.includes(name) ? link : ghost;
+        mesh.material = solid ? mesh.userData.solid : !back && seen.faint?.includes(name) ? faint : !back && seen.links?.includes(name) ? link : ghost;
         mesh.renderOrder = solid ? 0 : 1;
         mesh.layers.set(solid ? 0 : OVERLAY);
         mesh.castShadow = mesh.receiveShadow = solid && !mesh.userData.solid.transparent;
@@ -884,16 +1081,24 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       });
     }
     for (const o of [vents, mark, partMark]) o.traverse((p) => p.layers.set(OVERLAY));
-    extra.set(tier === 'high' && speed.step === 0);
-    mining?.lite(tier === 'light' || speed.step > 0);
+    extra.set(tier === 'high');
+    mining?.lite(tier === 'light');
     extra.changed();
     const on = state.axis !== 'off';
-    if (state.inside) Object.assign(hubCut, { axis: state.axis, at: state.at, flip: state.flip, walls: INSIDE && wallHeight(), low: INSIDE?.shell?.low?.level === deckNow()?.label && INSIDE?.shell?.low?.cut });
+    const selected = state.inside && deckNow();
+    const seam = selected && (selected.inner ?? selected.top);
+    const preset = selected && Math.abs(cutHeight() - (seam - .15)) < .00001;
+    if (state.inside) Object.assign(hubCut, { seam: preset ? seam : null, axis: state.axis, at: state.at, flip: state.flip, walls: INSIDE && wallHeight(), low: INSIDE?.shell?.low?.level === deckNow()?.label && INSIDE?.shell?.low?.cut });
     else {
       shipCut = on;
+      wear?.open(on);
       if (on) setPlane(localPlane, shipBox, state, state.at);
     }
-    for (const m of materials) m.clippingPlanes = m.userData.hub ? (hubCut.axis !== 'off' ? cuttingOf(m) : noCut) : shipCut ? cut : noCut;
+    for (const m of materials) {
+      m.clippingPlanes = m.userData.hub ? (hubCut.axis !== 'off' ? cuttingOf(m) : noCut) : shipCut ? cut : noCut;
+      // The cut can switch between a preset and a free slice after warmup.
+      if (m.userData.inset && backs.has(m)) backs.get(m).clippingPlanes = m.clippingPlanes;
+    }
     for (const [id, b] of systemButtons) b.setAttribute('aria-pressed', id === state.system);
     for (const [id, b] of axisButtons) b.setAttribute('aria-pressed', id === state.axis);
     slider.disabled = flipButton.disabled = !on;
@@ -931,10 +1136,15 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
 
   // Worked-out figures for the picked part: the results, then how they were reached
   let factsFor = null, sunLine = null, sunSaid = 0;
+  // The ring is fixed to the hull. Its two-sided panels share the ship's
+  // up axis, independent of camera orbit and the selected detail level.
+  const panelNormal = new THREE.Vector3();
   const saySun = (now) => {
-    if (!sunLine || now - sunSaid < 400) return;
+    if (!sunLine || (fins && now - sunSaid < 400)) return;
     sunSaid = now;
-    const text = `Right now: ${Math.round(fins.lit * 100)}% of full sunlight, ${(fins.lit * FINS.peak).toFixed(1)} MW.`;
+    const lit = fins ? fins.lit : Math.min(1, Math.abs(panelNormal.copy(UP).applyQuaternion(pivot.quaternion).dot(SUN)));
+    const mw = lit * (fins ? FINS.peak : factsFor.ringPeakMW);
+    const text = `Right now: ${Math.round(lit * 100)}% of full sunlight, ${mw.toFixed(fins ? 1 : 2)} MW.`;
     if (sunLine.textContent !== text) sunLine.textContent = text;
   };
   function showFacts(part) {
@@ -949,7 +1159,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     const add = (parent, tag, text) => { const el = document.createElement(tag); if (text) el.textContent = text; parent.append(el); return el; };
     const results = add(facts, 'ul');
     for (const line of f.short) add(results, 'li', line);
-    if (fins && part.fin) { sunLine = add(results, 'li'); saySun(Infinity); sunSaid = 0; }
+    if ((fins && part.fin) || f.ringPeakMW) { sunLine = add(results, 'li'); saySun(Infinity); sunSaid = 0; }
     if (!f.how.length) return;
     const how = add(facts, 'details');
     add(how, 'summary', 'How this is calculated');
@@ -1003,7 +1213,11 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     if (!state.inside) dir.applyQuaternion(pivot.quaternion);
     fly(box.getCenter(new THREE.Vector3()), dir, box.getSize(new THREE.Vector3()).length() / 2, 0.74);
   };
-  const home = (jump) => fly(center, HOME, radius, FILL, jump);
+  const home = (jump) => {
+    const narrow = camera.aspect < 1.25;
+    const fit = narrow && player ? Math.max(.98, FILL) : narrow && fins ? Math.max(.91, FILL) : FILL;
+    fly(center, HOME, radius, fit, jump);
+  };
   const hubView = () => {
     let box = hubBox;
     const deck = INSIDE && hub && deckNow();
@@ -1021,11 +1235,12 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
 
   // Some models hold their own rooms. Their inside view is a second copy of the same model that shares its shapes and pictures.
   const loadInside = async (want) => {
-    if (!INSIDE) return load(fileFor('hub', want));
+    if (!INSIDE) return load(fileFor('hub', want), want);
     const kept = new Map();
     chooseNear(ship, true); // copy it whole
     ship.traverse((o) => { kept.set(o, o.userData); o.userData = {}; }); // copying would write these out as text
     const copy = ship.clone(true);
+    if (rig) copy.getObjectByName('cutter').rotation.z = 0;
     for (const [o, data] of kept) o.userData = data;
     const from = [], to = [], skins = new Map(), merged = [];
     ship.traverse((o) => from.push(o));
@@ -1091,6 +1306,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     showProgress(0, 0);
     try {
       const [object, list] = await Promise.all([loadInside(want), INSIDE ? INSIDE.rooms : getJson(root.dataset.rooms)]);
+      interiorSkins(object);
       prepare(object, want);
       object.visible = false; // until the view changes to it
       object.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = !o.userData.solid.transparent; o.material.clippingPlanes = cuttingOf(o.material); } });
@@ -1123,7 +1339,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   // On a computer with a fast connection, get the hub ready while the ship is being looked at
   const readyHub = () => {
     const line = navigator.connection;
-    if (hint || speed.switched || hub || hubLoading || swapping || document.hidden || !visible || speed.step || !line || line.saveData || line.effectiveType !== '4g' || line.downlink < 5) return;
+    if (tier === 'light' || hint || (mode === 'auto' && !speed.proven) || speed.switched || hub || hubLoading || swapping || document.hidden || !visible || speed.step || !line || line.saveData || line.effectiveType !== '4g' || line.downlink < 5) return;
     if (!(navigator.deviceMemory >= 8) || matchMedia('(pointer: coarse)').matches) return;
     fetchHub(true);
   };
@@ -1166,6 +1382,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     if (hubTier !== tier) setTier(tier);
   }
   function leaveHub(system = 'all') {
+    if (player && system === 'all') { switchActivity(true); return; }
     const was = state.inside;
     if (was) freeze();
     Object.assign(state, { inside: false, system, room: null });
@@ -1351,7 +1568,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     const deck = state.inside && deckNow();
     let gliding = false;
     for (const t of tags) {
-      v.copy(t.point).applyMatrix4(body.matrixWorld);
+      anchorOffset(v.copy(t.point),t.name).applyMatrix4(body.matrixWorld);
       const cutAway = state.axis !== 'off' && !state.inside && plane.distanceToPoint(v) < 0;
       v.project(camera);
       t.x = ((v.x + 1) * w) / 2;
@@ -1364,10 +1581,16 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       t.button.style.opacity = inside && state.room && t.name !== state.room ? 0.55 : '';
       if (!t.on) { t.slot = t.ox = undefined; continue; }
       if (!was) t.slot = t.ox = undefined;
+    }
+    for (const t of tags) if (t.on) {
       t.bw = t.button.offsetWidth;
       t.bh = t.button.offsetHeight;
     }
+    // The AutoMiner's live timer moves with the scene, unlike the fixed panels.
+    const marker = player?.marker;
+    if (marker) panels.push(marker);
     hangLabels(tags.filter((t) => t.on), w, h, railWidth);
+    if (marker) panels.pop();
     const set = (el, o) => { for (const k in o) el.setAttribute(k, o[k].toFixed(1)); };
     for (const t of tags) {
       if (!t.on) continue;
@@ -1402,7 +1625,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     { id: 'turn', when: () => facts.hidden, text: () => (touch.matches ? 'Swipe sideways to turn the model.' : 'Drag the model to turn it.'), at: () => ({ right: 12, bottom: 12 }) },
     { id: 'zoom', when: () => facts.hidden, text: () => (touch.matches ? 'Pinch to zoom in or out.' : 'Click the model once, then scroll to zoom.'), at: () => ({ right: 12, bottom: 12 }) },
     { id: 'systems', when: () => !state.inside, text: () => `Pick a system ${wide.matches ? 'here' : 'in the row above'} to see it on its own, then ${tap()} a label to fly to that part.`, at: () => ({ left: spot(rail).right + 8, top: 12 }) },
-    { id: 'rooms', when: () => !state.inside && !!hubBox, text: () => `${SYSTEMS.find((s) => s.id === 'hub').label} takes you inside, where you can go from room to room.`, at: () => { const b = spot(systemButtons.get('hub')); return { left: spot(rail).right + 8, top: b.top - 8 }; } },
+    { id: 'rooms', when: () => !state.inside && !!hubBox, text: () => rig ? 'Levels shows three sections through the frame. Select a label for a closer look.' : `${SYSTEMS.find((s) => s.id === 'hub').label} takes you inside, where you can go from room to room.`, at: () => { const b = spot(systemButtons.get('hub')); return { left: spot(rail).right + 8, top: b.top - 8 }; } },
     { id: 'tools', when: () => true, text: () => `${wide.matches ? 'Cross-section' : 'Cut'} slices the model open. Settings has movement and detail: choose Light if it runs slowly.`, at: () => ({ right: 12, top: spot(tools).bottom + 8 }) },
   ];
   const tap = () => (touch.matches ? 'tap' : 'click');
@@ -1411,7 +1634,8 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     return { left: a.left - b.left, right: a.right - b.left, top: a.top - b.top, bottom: a.bottom - b.top };
   };
   const seenHints = new Set((store.get('ship-hints') ?? '').split(','));
-  const openHints = new Set(HINTS.map((h) => h.id).filter((id) => !seenHints.has(id)));
+  // The local fleet opens straight into the model. Keep its tips under ?.
+  const openHints = new Set(player || (parent === window && 'autostart' in root.dataset) ? [] : HINTS.map((h) => h.id).filter((id) => !seenHints.has(id)));
   const hintBox = document.createElement('div'), hintButton = document.createElement('button');
   hintBox.className = 'ship-hints';
   hintBox.setAttribute('role', 'group');
@@ -1425,6 +1649,11 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   $('.ship-settings-open').after(hintButton);
   const saveHints = () => store.set('ship-hints', [...seenHints].filter(Boolean).join(','));
   function showHints() {
+    if (player?.active) {
+      hintBox.hidden = true;
+      hintButton.setAttribute('aria-pressed', player.hints);
+      return;
+    }
     if (warming) { hintBox.hidden = true; return; } // not over the loading picture
     hintBox.hidden = false;
     let shown = HINTS.filter((h) => openHints.has(h.id) && h.when());
@@ -1456,6 +1685,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     }
   }
   hintButton.onclick = () => {
+    if (player?.active) { player.toggleHints(); showHints(); return; }
     if (hintButton.getAttribute('aria-pressed') === 'true') {
       openHints.clear();
       for (const h of HINTS) seenHints.add(h.id); // switched off: the ones still to come stay away as well
@@ -1474,10 +1704,42 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     parent.append(b);
     return b;
   };
+  function switchActivity(on, initial = false) {
+    if (!player || player.active === on) return;
+    // Preserve the current bank when reversing an unfinished camera move.
+    if (!on) settle();
+    player.activate(on, camera, controls, center, initial);
+    anchor.copy(controls.target);
+    anchorWas.copy(controls.target);
+    controls.enabled = !on;
+    dragging = false;
+    flight = null;
+    spin.last = drawnAt = 0;
+    speed.reset();
+    if (on) {
+      Object.assign(state, { system:'all', inside:false, room:null, axis:'off', at:50, flip:false });
+      move.at = move.still = 0;
+      slide.from = null;
+      shot?.dispose();
+      shot = null;
+      root.classList.remove('ship-moving');
+      makeLabels();
+    }
+    if (initial) home(true);
+    apply();
+  }
   rail.replaceChildren();
   $('.ship-axes').replaceChildren();
   for (const s of SYSTEMS) {
     const b = button(rail, s.label, () => {
+      if (player && s.id === 'all') {
+        openPop(null);
+        if (player.active) player.reset();
+        else switchActivity(true);
+        rail.scrollLeft = 0;
+        return;
+      }
+      switchActivity(false);
       if (s.id === 'hub') enterHub();
       else leaveHub(s.id);
       if (rail.scrollWidth > rail.clientWidth) b.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
@@ -1486,7 +1748,19 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     b.disabled = !!s.nodes && !s.nodes.some((n) => !n.startsWith('conveyors') && groups.has(n));
     systemButtons.set(s.id, b);
   }
-  for (const a of AXES) axisButtons.set(a.id, button($('.ship-axes'), a.label, () => { state.axis = a.id; apply(); }));
+  // AutoMiner stands on Z. Its three preset sections still use the exported Y slices.
+  const axes = [
+    { id: 'off', label: 'Off' },
+    { id: 'x', label: 'Length' },
+    { id: rig ? 'y' : 'z', label: 'Width' },
+    { id: rig ? 'z' : 'y', label: 'Height' },
+  ];
+  for (const a of axes) axisButtons.set(a.id, button($('.ship-axes'), a.label, () => {
+    if (a.id !== 'off') switchActivity(false);
+    state.axis = a.id;
+    if (player && state.system === 'all' && a.id === 'off') switchActivity(true);
+    apply();
+  }));
   slider.oninput = () => { slidAt = performance.now(); state.at = +slider.value; apply(); };
   flipButton.onclick = () => { state.flip = !state.flip; apply(); };
   // One step back: room or part, then view, then the whole ship
@@ -1506,8 +1780,12 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     measurePanels();
     request();
   };
-  for (const [b, pop] of pops) b.onclick = () => openPop(pop);
+  for (const [b, pop] of pops) b.onclick = () => {
+    openPop(pop);
+  };
   resetButton.onclick = () => {
+    if (player?.active) { player.reset(); return; }
+    if (player && state.system === 'all') { switchActivity(true); return; }
     if (state.inside) { state.room = null; showDeck(decks[0].top); apply(); hubView(); }
     else if (state.system !== 'all') { Object.assign(state, { room: null, axis: 'off', at: 50, flip: false }); apply(); systemView(); }
     else { Object.assign(state, { system: 'all', axis: 'off', at: 50, flip: false }); apply(); home(); }
@@ -1543,15 +1821,24 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       status.textContent = message;
       try {
         if (tier !== to) {
-          const next = await load(fileFor('model', to));
+          const next = await load(fileFor('model', to), to);
           if (wanted !== to) { prepare(next); discard(next); continue; }
           const old = ship;
+          illuminate(to);
+          space?.detail(to === 'light');
+          player?.replace(next, to === 'light', scene.environment);
           ship = next;
+          running.dispose();
+          running = createRunning(ship, { layer: OVERLAY, flying: !!player || !!MINING, lifts: player?.lifts, flames: MINING?.flames });
+          body.add(running.group);
+          wear?.paint(ship, to === 'light', running.list);
           prepare(ship, to);
+          turnFans = createFans(ship, lods.get(ship), share);
           body.add(ship);
           discard(old);
           groups.clear();
           sort();
+          if (to === 'high' && root.dataset.distance) collectDistance(ship);
           tier = to;
         }
         if (hub && hubTier !== tier) {
@@ -1574,6 +1861,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
       apply();
     }
     swapping = false;
+    resize();
     progress.hidden = true;
     status.textContent = message.startsWith('The other') ? message : '';
     speed.reset();
@@ -1582,34 +1870,69 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     setTimeout(() => readyCut().finally(readyHub), 800); // one after the other, so they do not slow the picture together
   }
 
-  // Watch real frame times while the ship moves. If they stay poor: fewer pixels first, then, once a visit, the lighter model.
-  const speed = { gaps: [], from: 0, time: 0, step: 0, switched: false, sharp: 1, median: 0, reset() { this.gaps = []; this.time = 0; this.from = performance.now() + 700; } };
+  // When Auto steps down it starts light on later visits too, so nobody
+  // downloads both models twice. Pressing Auto again gives High a new try.
+  const speed = {
+    highPixels: Infinity, gaps: [], from: 0, time: 0, slow: 0, fps: 0, proven: false,
+    step: 0, switched: false, sharp: 1, median: 0,
+    reset() {
+      this.gaps.length = this.fps = this.time = this.slow = drawnAt = nextDraw = 0;
+      this.from = performance.now() + 900;
+    }
+  };
   speed.reset();
-  // Speed is judged against about 30 frames a second. Idle drift is held near 30 on purpose, and a 75 Hz screen makes that 40 ms, so it gets more room.
   function watchSpeed(gap, now, busy) {
-    if (mode !== 'auto' || swapping || document.hidden || now < speed.from || gap > 3000) return;
-    speed.gaps.push(gap / (busy ? 36 : 44));
+    if (swapping || document.hidden || now < speed.from || gap <= 0) return;
+    const autoHigh = mode === 'auto' && tier === 'high';
+    speed.gaps.push(gap);
     speed.time += gap;
-    if (speed.time < 1500 || speed.gaps.length < 5) return;
-    speed.median = speed.gaps.sort((p, q) => p - q)[speed.gaps.length >> 1];
-    speed.reset();
-    if (speed.median < 1) { speed.from = now + 1500; return; }
-    if (speed.step === 0 && tier === 'high') { speed.step = 1; apply(); setTimeout(readyCut, 800); } // first without the extra drawing
-    else if (speed.step < 2) { speed.step = 2; speed.sharp = 0.65; resize(); }
-    else if (tier === 'high' && !speed.switched) {
-      speed.switched = true;
-      store.set('ship-measured', 'light'); // start light next time, so nobody downloads both twice
-      // Light is far easier to draw, so it gets full sharpness back, and loses it only if it is slow as well
-      setTier('light', 'Switching to a lighter model to keep things smooth.').then(() => {
-        if (mode !== 'auto' || tier !== 'light') return;
-        speed.step = 1;
-        speed.sharp = 1;
-        speed.reset();
+    if (speed.time < (autoHigh ? 2000 : 1500) || speed.gaps.length < 3) return;
+    const gaps = speed.gaps, count = gaps.length;
+    const elapsed = speed.time;
+    speed.fps = count * 1000 / elapsed;
+    speed.time = 0;
+    gaps.sort((a, b) => a - b);
+    speed.median = gaps[count >> 1] / (busy ? 36 : 44);
+    // Forgive a single hitch and half a frame at the sample boundary.
+    // Repeated long frames still matter even when faster ones lift the mean.
+    const steady = elapsed - Math.max(0, gaps[count - 1] - period);
+    // Normal display cadence can span almost two periods (e.g. 40 Hz).
+    const missed = gaps.filter(ms => ms > 2 * period).length;
+    const slow = steady > (count + .5) * period || missed > Math.max(1, count * .15);
+    gaps.length = 0;
+    if (autoHigh) {
+      if (!slow) {
+        speed.slow = 0;
+        if (!speed.proven) { speed.proven = true; readyHub(); }
+        return;
+      }
+      if (speed.switched) return;
+      if (++speed.slow >= 2) {
+        speed.switched = true;
+        store.set('ship-measured', 'light');
+        setTier('light', 'Switching to a lighter model to keep things smooth.');
+        return;
+      }
+    } else if (speed.median < 1) return;
+    // First give High a chance to recover with cheaper effects and fewer
+    // pixels. Manual High always keeps its model, shadows and contact shading.
+    speed.from = now + 700;
+    if (tier === 'high') {
+      const pixels = canvas.width * canvas.height;
+      const load = autoHigh ? elapsed / (count * period) : speed.median;
+      const target = Math.max(850000, pixels * Math.max(.60, .84 / load));
+      extra.trim();
+      if (target < pixels * .95 && target < speed.highPixels * .95) {
+        speed.highPixels = target;
         resize();
-      });
+      }
+    } else if (speed.step < 2) {
+      speed.step = 2;
+      speed.sharp = Math.max(.65, Math.min(.87, .94 / Math.sqrt(speed.median)));
+      resize();
     }
   }
-  document.addEventListener('visibilitychange', () => { drawnAt = 0; speed.reset(); });
+  document.addEventListener('visibilitychange', () => { player?.suspend(); drawnAt = 0; speed.reset(); });
 
   const detailButtons = new Map();
   const showDetail = () => {
@@ -1619,27 +1942,32 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   for (const id of MODES) detailButtons.set(id, button($('.ship-detail-modes'), id[0].toUpperCase() + id.slice(1), () => {
     mode = id;
     store.set('ship-detail', id === 'auto' ? null : id);
+    if (id === 'auto') store.set('ship-measured', null);
     speed.step = 0;
+    speed.switched = speed.proven = false;
+    speed.highPixels = Infinity;
     speed.sharp = 1;
     speed.reset();
     resize();
     apply();
     showDetail();
-    if (id !== 'auto') setTier(id);
-    else setTier(hint || speed.switched ? 'light' : 'high');
+    setTier(id === 'light' || (id === 'auto' && hint) ? 'light' : 'high');
   }));
 
   const moveButtons = new Map();
   const showMovement = () => { for (const [on, b] of moveButtons) b.setAttribute('aria-pressed', on === spin.on); };
   for (const on of [true, false]) moveButtons.set(on, button($('.ship-move-modes'), on ? 'On' : 'Off', () => {
     spin.on = on;
+    speed.reset();
+    player?.suspend();
     store.set('ship-movement', on ? 'on' : 'off');
     showMovement();
     request();
   }));
   showMovement();
   reduced.addEventListener('change', () => {
-    if (!store.get('ship-movement')) { spin.on = !reduced.matches; showMovement(); }
+    speed.reset();
+    if (reduced.matches || !store.get('ship-movement')) { spin.on = !reduced.matches; player?.suspend(); showMovement(); }
     request();
   });
 
@@ -1648,7 +1976,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const native = () => (document.fullscreenElement ?? document.webkitFullscreenElement) === root;
   const isFull = () => native() || root.classList.contains('ship-fill');
   let scrollBack = 0, leftFullAt = 0;
-  const zoomByScroll = (on) => { controls.enableZoom = on || isFull(); };
+  const zoomByScroll = (on) => { controls.enableZoom = on || isFull(); player?.zoom(controls.enableZoom); };
   const fullChanged = () => {
     const on = isFull();
     if (!on) {
@@ -1676,14 +2004,25 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   // Centre the picture in the space beside the rail
   function aim() {
     const { clientWidth: w, clientHeight: h } = canvas;
-    if (railWidth) camera.setViewOffset(w, h, -railWidth / 2, 0, w, h);
+    if (player) player.frame(camera,w,h,railWidth);
+    else if (railWidth) camera.setViewOffset(w, h, -railWidth / 2, 0, w, h);
     else camera.clearViewOffset();
   }
+  let viewWidth, viewHeight;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas.parentElement;
     if (!w || !h) return;
-    // Cap the drawing at about 2560 x 1440 so large screens stay smooth
-    renderer.setPixelRatio(speed.sharp * Math.min(devicePixelRatio, 2, Math.max(0.75, Math.sqrt(3.7e6 / (w * h)))));
+    if (w !== viewWidth || h !== viewHeight) {
+      viewWidth = w; viewHeight = h;
+      speed.reset();
+    }
+    const light = tier === 'light';
+    // The largest two models can submit several million triangles even
+    // in an overview. Leave headroom for the shadow pass on shared GPUs.
+    const highCap = compact && root.dataset.distance ? 1.65e6 : 3.7e6;
+    const budget = light ? 1.15e6 : Math.min(highCap, speed.highPixels);
+    const maxRatio = light ? (w < 700 ? 1.5 : 1.15) : 2;
+    renderer.setPixelRatio(speed.sharp * Math.min(devicePixelRatio, maxRatio, Math.max(.5, Math.sqrt(budget / (w * h)))));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     measurePanels();
@@ -1697,9 +2036,16 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   makeLabels();
   controls.target.copy(center);
   camera.position.copy(center).add(HOME);
-  home(true);
-  apply();
-  extra.warm(ship, noCut).catch(console.error).finally(() => { warming = false; poster.hidden = progress.hidden = true; measurePanels(); request(); setTimeout(() => readyCut().finally(readyHub), 800); });
+  if (player) { switchActivity(true,true); zoomByScroll(false); }
+  else { home(true); apply(); }
+  Promise.all([extra.warm(ship, noCut), player?.warm()]).catch(console.error).finally(async () => {
+    warming = false; request();
+    await new Promise((go) => { requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 1000); }); // the first picture is drawn behind the poster
+    const gl = renderer.getContext(), drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), since = performance.now();
+    gl.flush();
+    while (drawn && gl.clientWaitSync(drawn, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - since < 10000) await new Promise((go) => setTimeout(go, 30));
+    gl.deleteSync(drawn);
+    speed.reset(); poster.hidden = progress.hidden = true; measurePanels(); request(); setTimeout(() => readyCut().finally(readyHub), 800); });
   new ResizeObserver(resize).observe(canvas.parentElement);
   // Keep the chosen view in sight when a phone is turned or resized
   const views = $('.ship-rail');
@@ -1707,7 +2053,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     const b = views.querySelector('[aria-pressed="true"]');
     if (b && views.scrollWidth > views.clientWidth) views.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - views.getBoundingClientRect().left - views.clientWidth / 2;
   }).observe(views);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; speed.reset(); player?.suspend(); request(); }).observe(canvas);
 
   let down = null;
   canvas.addEventListener('pointerdown', (e) => {
@@ -1718,7 +2064,7 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   const ray = new THREE.Raycaster();
   ray.layers.enable(OVERLAY);
   canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || state.inside || !hubBox) return;
+    if (player?.active || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || state.inside || !hubBox) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
     if (!ray.ray.clone().applyMatrix4(body.matrixWorld.clone().invert()).intersectsBox(hubBox)) return;
@@ -1741,6 +2087,8 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
   });
   canvas.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (player?.active) { player.key(e); return; }
+    if (player && e.code === 'Space') { e.preventDefault(); player.toggle(); return; }
     const step = 0.12;
     const action = {
       ArrowLeft: () => orbit(-step, 0), ArrowRight: () => orbit(step, 0),
@@ -1755,18 +2103,18 @@ function run({ THREE, OrbitControls, RoomEnvironment, renderer, ship, load, spac
     fail('The 3D view stopped, so here is a picture instead.');
   });
 
-  help.textContent = HELP;
+  help.textContent = (root.dataset.activity === 'major' ? 'Select a fighter to follow it. ' : '') + HELP;
   // Figures for local testing only
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.shipStats = {
     parts: { paint, extra, THREE, renderer, scene, camera, groups, materials, get ship() { return ship; }, get hub() { return hub; } },
     seconds: +((performance.now() - began) / 1000).toFixed(2),
     size: shipBox.getSize(new THREE.Vector3()).toArray().map((n) => +n.toFixed(1)),
-    detail: () => ({ mode, tier, hubTier, hint, step: speed.step, switched: speed.switched, load: +speed.median.toFixed(2), ratio: +renderer.getPixelRatio().toFixed(2), memory: { ...renderer.info.memory } }),
+    detail: () => ({ mode, tier, hubTier, hint, fps: +speed.fps.toFixed(1), slow: speed.slow, step: speed.step, switched: speed.switched, load: +speed.median.toFixed(2), ratio: +renderer.getPixelRatio().toFixed(2), memory: { ...renderer.info.memory } }),
     camera: () => camera.position.toArray().map((n) => +n.toFixed(1)),
     place: () => { camera.updateMatrixWorld(); return placeLabels(); }, tags: () => tags.map((t) => ({ name: t.name, on: t.on, side: t.slot && t.slot.right * 2 + t.slot.down, ox: t.ox, oy: t.oy, bw: t.bw, bh: t.bh, x: t.x, y: t.y, lx: t.lx, ly: t.ly })),
     pairs: () => [...lods.values()].map((l) => l.map((p) => p.name.replace('__far', '') + ' ' + p.n + ' x ' + p.cost)),
     lods: () => [...lods].map(([o, l]) => [o === ship ? 'station' : 'rooms', l.reduce((s, p) => s + p.chosen.size, 0), l.reduce((s, p) => s + p.chosen.size * p.cost, 0)]),
-    spin, fins, sunNow: () => SUN.toArray(), quat: () => pivot.quaternion.toArray(), pose: () => pivot.quaternion.toArray().map((n) => +n.toFixed(3)), groups: [...groups].map(([n, m]) => [n, m.length]), state, orbit, mining, reset: () => resetButton.click(),
+    spin, fins, activity: () => !!player?.active, course: () => [player?.time,player?.away], sunNow: () => SUN.toArray(), quat: () => pivot.quaternion.toArray(), pose: () => pivot.quaternion.toArray().map((n) => +n.toFixed(3)), groups: [...groups].map(([n, m]) => [n, m.length]), state, orbit, mining, reset: () => resetButton.click(),
     pace: (ms) => (ms ? (pace = ms) : pace), owed: () => owed, thin: (on) => { thinning = on; }, programs: () => renderer.info.programs.length, warming: () => warming, cutReady: () => cutReady, info: () => ({ frames: renderer.info.render.frame, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),
     hubBox: () => hubBox && [hubBox.min.toArray(), hubBox.max.toArray()], flying: () => !!flight, move, slide, moving, drawOne, seen: () => seen.id, health: () => groups.get('health').map((m) => [m.parent.name, m.name, m.count ?? m.geometry.index.count / 3]),
   };
