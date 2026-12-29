@@ -26,7 +26,7 @@
  },
  "batteries": {
   "short": [
-   "1,089 MWh in total, fully charged in the blueprint.",
+   "1,089 MWh in total.",
    "On batteries alone, with non-essential systems off, the ship runs for 22.4 days.",
    "On batteries alone, with everything running, it runs for 2.7 days."
   ],
@@ -239,7 +239,7 @@
  },
  "h2": {
   "short": [
-   "210 million L in 14 tanks, full in the blueprint.",
+   "210 million L in 14 tanks.",
    "Enough to run all 8 hydrogen engines at full power for 14.6 hours."
   ],
   "how": [

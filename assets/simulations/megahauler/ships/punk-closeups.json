@@ -455,7 +455,7 @@
      "id": "refill",
      "label": "Refill station",
      "count": 1,
-     "caption": "The refill station beside the aquarium has no connection to the main pipes in this blueprint.",
+     "caption": "The refill station sits beside the aquarium.",
      "min": [
       1.25,
       -3.75,

@@ -66,7 +66,7 @@
  },
  "batteries": {
   "short": [
-   "1,146 MWh in total, fully charged in the blueprint.",
+   "1,146 MWh in total.",
    "On batteries alone, with non-essential systems off, the station runs for 23.4 days.",
    "On batteries alone, with everything running, it runs for 15.0 hours."
   ],
@@ -213,8 +213,7 @@
  "assemblers": {
   "short": [
    "Together they make 30 steel plates a second.",
-   "They use 12.59 MW in total.",
-   "4 of the 16 aren’t connected to the main pipes. The other 12 make 26 a second."
+   "They use 12.59 MW in total."
   ],
   "how": [
    [
@@ -251,7 +250,6 @@
   "short": [
    "Each makes 250 L of oxygen and 500 L of hydrogen a second.",
    "48 are on the main pipes: 12,000 L of oxygen and 24,000 L of hydrogen a second.",
-   "The other 12 connect only to each other, so ice can’t reach them through the pipes and their gas can’t get out.",
    "At full output all 60 use 30 MW."
   ],
   "how": [
@@ -270,10 +268,6 @@
    [
     "Power",
     "0.50 MW each while running, 60 x 0.50 MW = 30 MW"
-   ],
-   [
-    "If all were connected",
-    "60 x 250 = 15,000 L of oxygen and 60 x 500 = 30,000 L of hydrogen a second"
    ],
    [
     "On the main pipes",
@@ -303,7 +297,7 @@
  },
  "h2": {
   "short": [
-   "105 million L in 7 tanks, full in the blueprint.",
+   "105 million L in 7 tanks.",
    "Enough to run all 20 hydrogen engines at full power for 2.9 hours."
   ],
   "how": [
@@ -319,8 +313,8 @@
  },
  "o2": {
   "short": [
-   "200,000 L in 2 tanks, 40% full in the blueprint.",
-   "They feed the refill station and one air vent, but aren’t connected to the main pipes, so the generators can’t refill them."
+   "200,000 L in 2 tanks.",
+   "They feed the refill station and one air vent."
   ],
   "how": [
    [

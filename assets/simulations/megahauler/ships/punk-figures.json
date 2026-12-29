@@ -1,37 +1,4 @@
 {
- "deckports": {
-  "short": [
-   "The four ports are 10 m apart, with 30 m between the first and last.",
-   "All four connect to the main conveyor network."
-  ],
-  "how": [
-   [
-    "Spacing",
-    "The centres are four large grid cells apart. Each cell measures 2.5 m."
-   ],
-   [
-    "Span",
-    "Three gaps × 10 m = 30 m."
-   ]
-  ]
- },
- "under": {
-  "short": [
-   "The lower connector shares a conveyor network with the four on the flight deck."
-  ],
-  "how": []
- },
- "plates": {
-  "short": [
-   "The two plates sit 5 m apart, centre to centre."
-  ],
-  "how": [
-   [
-    "Spacing",
-    "Two large grid cells × 2.5 m = 5 m."
-   ]
-  ]
- },
  "atmo": {
   "short": [
    "At full atmospheric efficiency the ten thrusters produce 26 MN of lift and draw 67 MW.",
@@ -100,7 +67,7 @@
  },
  "batteries": {
   "short": [
-   "All 35 batteries are fully charged in the blueprint, storing 105 MWh.",
+   "The 35 batteries store 105 MWh.",
    "At full draw the ten atmospheric thrusters alone would drain them in about 94 minutes."
   ],
   "how": [
@@ -136,7 +103,7 @@
  },
  "cargo": {
   "short": [
-   "The large container holds 421,875 L at standard inventory size.",
+   "The large container holds 421,875 L.",
    "All 42 containers hold 1,062,500 L together."
   ],
   "how": [
@@ -152,7 +119,7 @@
  },
  "smallcargo": {
   "short": [
-   "Each small container holds 15,625 L at standard inventory size. All 41 hold 640,625 L."
+   "Each small container holds 15,625 L, and all 41 hold 640,625 L."
   ],
   "how": [
    [
@@ -167,7 +134,7 @@
  },
  "h2": {
   "short": [
-   "The tanks hold 30 million litres and are full in the blueprint.",
+   "The tanks hold 30 million litres.",
    "That supply alone would run all four engines at full power for 4 hours and 10 minutes."
   ],
   "how": [
@@ -183,7 +150,7 @@
  },
  "o2": {
   "short": [
-   "The four oxygen tanks hold 400,000 L and are full in the blueprint."
+   "The four oxygen tanks hold 400,000 L."
   ],
   "how": [
    [
@@ -194,7 +161,7 @@
  },
  "refinery": {
   "short": [
-   "At standard speed the refinery processes 26 kg of iron ore a second. Its four yield modules raise iron output to about 36.4 kg/s."
+   "The refinery processes 26 kg of iron ore a second. Its four yield modules raise iron output to about 36.4 kg/s."
   ],
   "how": [
    [
@@ -213,7 +180,7 @@
  },
  "assemblers": {
   "short": [
-   "At standard speed both assemblers together can make two steel plates a second.",
+   "Both assemblers together can make two steel plates a second.",
    "They draw 1.12 MW together while working."
   ],
   "how": [
@@ -224,21 +191,6 @@
    [
     "Power",
     "2 × 0.56 MW = 1.12 MW."
-   ]
-  ]
- },
- "modules": {
-  "short": [
-   "All eight modules touch a machine at both connection points."
-  ],
-  "how": [
-   [
-    "Refinery",
-    "4 modules × 2 connection points = 8."
-   ],
-   [
-    "Assemblers",
-    "2 modules × 2 connections on each assembler = 8 more across both machines."
    ]
   ]
  },
@@ -265,23 +217,6 @@
  "vent": {
   "short": [
    "The vent can move up to 300 L of air a second. It draws 100 kW while pumping."
-  ],
-  "how": []
- },
- "medical": {
-  "short": [
-   "The medical room spans four grid cells on the lower deck."
-  ],
-  "how": [
-   [
-    "Floor area",
-    "Two cells by two cells at 2.5 m each gives a 5 m × 5 m footprint."
-   ]
-  ]
- },
- "refill": {
-  "short": [
-   "This station sits one grid cell away from the aquarium."
   ],
   "how": []
  },

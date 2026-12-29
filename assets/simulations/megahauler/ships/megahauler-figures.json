@@ -20,7 +20,7 @@
    ],
    [
     "Room for cargo",
-    "14,679 t − ship 4,315 t = 10,364 t. The ship’s weight is the sum of the parts in its 6,531 blocks. The blueprint has no items stored."
+    "14,679 t − ship 4,315 t = 10,364 t. The ship’s weight is the sum of the parts in its 6,531 blocks. This is without cargo."
    ],
    [
     "With a reserve",
@@ -52,7 +52,7 @@
    ],
    [
     "Room for cargo",
-    "14,679 t − ship 4,315 t = 10,364 t. The ship’s weight is the sum of the parts in its 6,531 blocks. The blueprint has no items stored."
+    "14,679 t − ship 4,315 t = 10,364 t. The ship’s weight is the sum of the parts in its 6,531 blocks. This is without cargo."
    ],
    [
     "With a reserve",
@@ -124,7 +124,7 @@
  },
  "batteries": {
   "short": [
-   "72 MWh in total, fully charged in the blueprint.",
+   "72 MWh in total.",
    "On batteries alone, with non-essential systems off, the ship runs for 37.6 hours.",
    "On batteries alone, with everything running, it runs for 5.6 hours."
   ],
@@ -238,7 +238,7 @@
  },
  "tanks": {
   "short": [
-   "1,005 million L in 67 tanks, full in the blueprint.",
+   "1,005 million L in 67 tanks.",
    "Enough to hover empty at 1 g for 9.9 hours, or run every upward thruster at full for 2.9 hours.",
    "On the 4 hydrogen engines alone, 5.8 days."
   ],
@@ -296,10 +296,6 @@
    [
     "Power",
     "0.56 MW ÷ 1.2228² = 0.37 MW each"
-   ],
-   [
-    "Slow example",
-    "Platinum takes 3 s per kg of ore, so all 4 make 52.5 kg of platinum an hour."
    ]
   ]
  },

@@ -32,10 +32,7 @@ export const INSIDE={
 export const ROOM_TEXT={
   'Operator station':'The standing cockpit sits one block behind the button panel.',
   'Timer bank':'Six timers occupy the long edge opposite the operator.',
-  'Repair unit':'The build-and-repair unit occupies two cells beside the piston.',
-  Piston:'The telescoping shaft extends 9.8 metres from its retracted position in this save.',
-  Extension:'The repeat segment shares one merge block with the end of the carriage.',
-  'Cargo container':'The large container occupies three cells along each axis.',
+  Piston:'The telescoping shaft pushes the drill head down 7.3 metres at a time.',
   Sorter:'The sorter sits between the fixed connector and the straight duct run.',
   Battery:'One battery is tucked into the frame below the repair unit.'
 };

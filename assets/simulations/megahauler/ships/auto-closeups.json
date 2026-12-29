@@ -32,7 +32,7 @@
           "id": "ends",
           "label": "Side drills",
           "count": 2,
-          "caption": "One drill at each end points out along the arm. The highlight shows the end nearest the frame’s outer edge.",
+          "caption": "One drill at each end points out along the arm.",
           "min": [
             -1.5,
             8.2,

@@ -539,7 +539,7 @@
      "id": "jump",
      "label": "Jump Drive",
      "count": 1,
-     "caption": "The drive sits beneath the forward hydrogen tanks. It already holds a full 3 MWh for an escape jump.",
+     "caption": "The drive sits beneath the forward hydrogen tanks.",
      "min": [
       -3.75,
       11.25,
