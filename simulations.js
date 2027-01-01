@@ -24,6 +24,30 @@
     namingNote.textContent = 'Most of my cities are nothing like their real-life counterparts. Their names are not an indicator of their role in the metropolitan region.';
     mapHint.append(hintTitle, hintText, namingNote);
     stage.append(mapHint);
+    const stamp = document.createElement('span');
+    stamp.className = 'city-stamp';
+    stamp.innerHTML = '<span>OUTDATED</span>';
+    const next = document.createElement('a');
+    next.className = 'maxipolis-next';
+    next.href = document.querySelector('.maxipolis-launch').href;
+    next.title = 'Explore the new Maxipolis in 3D';
+    next.setAttribute('aria-label', next.title);
+    next.innerHTML = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="m6 3 13 13L6 29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>3D';
+    stage.append(stamp, next);
+
+    // Only warm the HTTP cache. The renderer runs on the viewer page.
+    function prefetchCity() {
+      const connection = navigator.connection;
+      if (connection?.effectiveType !== '4g' || connection.saveData || connection.downlink < 5 ||
+          matchMedia('(prefers-reduced-data: reduce)').matches || !window.WebGL2RenderingContext ||
+          location.protocol === 'file:') return;
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'script';
+      link.href = new URL('city.js?v=44591897adea', next.href);
+      document.head.append(link);
+    }
+    let reachedMap = false;
     const scrollCue = document.createElement('div');
     scrollCue.className = 'maxipolis-scroll-cue';
     scrollCue.innerHTML = '<span>Scroll down to continue</span><span class="scroll-cue-arrow-track" aria-hidden="true"><svg class="scroll-cue-arrow" viewBox="0 0 24 24"><path d="M12 0v17m-6-6 6 6 6-6"/></svg></span>';
@@ -638,7 +662,8 @@
         stage.classList.add('is-scroll-expanded');
         Object.assign(stage.style, {
           left: `${rect.left * (1 - amount)}px`,
-          top: `${baseTop * (1 - amount)}px`,
+          // Keep the heading and 3D link clear until the map reaches the top.
+          top: `${baseTop > 0 ? baseTop : baseTop * (1 - amount)}px`,
           width: `${rect.width + (document.documentElement.clientWidth - rect.width) * amount}px`,
           height: `${naturalHeight + (height - naturalHeight) * amount}px`,
           borderRadius: `${0.6 * (1 - amount)}rem`
@@ -659,6 +684,11 @@
       scene.style.height = `${sceneWidth / ratio}px`;
       if (districtViewer.open) syncDetailMap();
       stage.classList.toggle('show-districts', amount > 0.85);
+      stage.classList.toggle('is-maximized', amount === 1);
+      if (amount === 1 && !reachedMap) {
+        reachedMap = true;
+        prefetchCity();
+      }
       if (amount <= 0.85) mainMap.clear();
       overlay.setAttribute('aria-hidden', String(amount <= 0.85));
       // Scrolling/resizing can move the map away from a stationary cursor.

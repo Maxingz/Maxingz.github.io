@@ -1,6 +1,28 @@
 .projects-page.simulations-page { width: min(100% - 3rem, 70rem); margin-inline: auto; }
 .simulations-page .project-toggle { grid-template-columns: 1rem minmax(0, 1fr); }
-.simulations-page #maxipolis-title { color: var(--text); font-size: 1rem; font-weight: 600; letter-spacing: normal; }
+.maxipolis { scroll-margin-top: calc(var(--project-header-height, 4rem) + 1rem); }
+.maxipolis-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.simulations-page #maxipolis-title { margin: 0; color: var(--text); font-size: 1rem; font-weight: 600; letter-spacing: normal; }
+.maxipolis-launch { display: inline-flex; align-items: center; gap: 0.85rem; min-height: 44px; padding: 0.5rem 1rem; border-radius: 0.6rem; background: #082331; color: #94f0d4; font-size: max(0.8rem, 16px); font-weight: 600; line-height: 1.3; text-decoration: none; }
+.maxipolis-launch span { font-size: 1.35em; }
+.maxipolis-launch:hover { background: #154353; color: white; }
+.maxipolis-launch:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.maxipolis-stage:not(.is-maximized) :is(.city-stamp, .maxipolis-next),
+.maxipolis-stage.is-visiting-district :is(.city-stamp, .maxipolis-next) { display: none; }
+.maxipolis-stage > .maxipolis-map-hint { top: clamp(104px, 15vw, 240px); background: rgb(206 230 240 / 78%); }
+@media (max-width: 480px) {
+  .maxipolis-stage > .maxipolis-map-hint { top: 96px; width: 222px; padding: 6px 8px; }
+  .maxipolis-stage > .maxipolis-map-hint .maxipolis-naming-note { margin-top: 4px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .maxipolis-stage .city-stamp { font-size: max(32px, 4.6vw); }
+  .maxipolis-stage > .maxipolis-map-hint { top: max(96px, 13vw); left: 12px; width: min(190px, 28vw); padding: 7px; font-size: 11px; }
+  .maxipolis-stage > .maxipolis-map-hint strong { font-size: 12px; }
+  .maxipolis-stage > .maxipolis-map-hint .maxipolis-naming-note { margin-top: 4px; }
+}
+.maxipolis-next { position: absolute; z-index: 3; top: 50%; right: max(12px, env(safe-area-inset-right)); transform: translateY(-50%); display: grid; justify-items: center; gap: 4px; min-width: 48px; padding: 14px 10px; border-radius: 14px; border: 1px solid #94f0d480; background: #082331eb; color: #94f0d4; text-decoration: none; font: 700 16px/1 "Segoe UI", sans-serif; pointer-events: auto; box-shadow: 0 4px 16px #0823314d; }
+.maxipolis-next svg { width: clamp(24px, 2.4vw, 40px); }
+.maxipolis-next:hover, .maxipolis-next:focus-visible { color: #082331; background: #94f0d4; outline: 2px solid #082331; }
 #maxipolis-overview { display: block; width: 100%; aspect-ratio: 16 / 9; background: #28221e; border-radius: 0.6rem; }
 .maxipolis-video-slot { width: 100%; aspect-ratio: 16 / 9; }
 .maxipolis-stage { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; border-radius: 0.6rem; background: #28221e; }
