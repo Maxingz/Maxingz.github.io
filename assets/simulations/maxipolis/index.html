@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../favicon.svg"><meta name="theme-color" content="#082331">
+<title>Maxipolis · Explore in 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07212d;color:#f3faf5;font:16px/1.48 "Segoe UI",Arial,sans-serif}
+main{max-width:1800px;margin:auto}
+.hero{isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(350px,43vh,510px);padding:30px clamp(24px,6vw,104px) 52px}
+.hero>img,.hero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:'';z-index:-1;background:linear-gradient(90deg,#07212d 4px,transparent 12%,transparent 84%,#07212d calc(100% - 4px)),linear-gradient(transparent 54%,#07212d calc(100% - 4px)),linear-gradient(90deg,#031a26ed,#031a2677 50%,transparent 89%),linear-gradient(#02151d70,transparent 35%,#07212d80)}
+@media(min-width:611px){.hero>img{clip-path:inset(0 3px 3px)}}header,.legend,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:24px}
+header svg{width:42px;color:#97f0d4}
+header span,.legend span{font:600 12px/1.5 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+header a.back{margin-right:auto;color:#def9f2}
+a{color:inherit;text-decoration:none}
+header a{border-bottom:1px solid #badbda;padding-block:5px}
+a:focus-visible{outline:3px solid #ffbd66;outline-offset:6px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(52px,6vw,100px);letter-spacing:-.075em;line-height:1.01;font-weight:650}
+.copy p{max-width:480px;font-size:clamp(17px,1.4vw,21px);margin:20px 0 27px;color:#ecf2f3;text-wrap:pretty}
+.start{display:inline-flex;align-items:center;gap:26px;background:#9af3d8;color:#052430;font-weight:700;padding:14px 23px;border-radius:12px}
+.start:hover{background:#d0ffea}
+.start span{font-size:22px;line-height:1}
+small{margin-left:17px;color:#def1ee;font-size:14px}
+section{padding:32px clamp(24px,6vw,104px) 45px}
+.row{margin-bottom:23px}
+h2{font-size:clamp(26px,2.8vw,38px);font-weight:600;letter-spacing:-.042em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2vw,36px)}
+.stop img{display:block;width:100%;height:auto;aspect-ratio:1.76;object-fit:cover;border-radius:12px}
+.legend{color:#91eacd;margin:13px 0 3px}
+.legend b{font-size:21px;line-height:1}
+.stop:hover h3,header a:hover{text-decoration:underline;text-underline-offset:5px}
+h3{font-size:clamp(20px,1.6vw,27px);font-weight:600;letter-spacing:-.035em}
+.row p,footer{color:#b9cfd3}
+footer{border-top:1px solid #31505a;padding:21px 0 0;margin-top:36px;font-size:14px;line-height:1.6}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.row{align-items:flex-start;flex-direction:column;gap:4px}.hero{min-height:380px}}
+@media(max-width:610px){.hero{padding-top:18px;padding-bottom:27px;min-height:380px}.hero:after{background:linear-gradient(#041823a8,transparent 23%,#051d2ac9 53%,#07212d)}.hero>img{object-position:58% center}header span{font-size:10px}header a{font-size:13px}header svg{width:33px}h1{font-size:clamp(51px,16vw,90px)}small{display:block;margin:13px 0 0}.grid{grid-template-columns:1fr;gap:28px}section{padding-top:12px}.copy p{margin:15px 0 20px}}
+</style></head><body><main>
+<div class="hero"><img src="skyline.jpg" alt="A view across the buildings and streets of Maxipolis.">
+<header><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M2 25V7l8 7 6-10 6 10 8-7v18l-14 4Z"/><path d="M2 17l8 6 6-11 6 11 8-6"/></svg><a class="back" href="../../../simulations.html#maxipolis">← Simulations</a><a href="#places">Places ↓</a></header>
+<div class="copy"><h1>Maxipolis</h1><p>I’m rebuilding my Cities: Skylines city in 3D, down to the food stalls, chess games and morning commute.</p>
+<a class="start" href="viewer.html">Open city map <span aria-hidden="true">→</span></a><small>Explore all 784 points of interest</small></div></div>
+<section id="places"><div class="row"><h2>Pick a starting point</h2><p>12 favourite places to explore in 3D.</p></div><div class="grid"><a class="stop" href="viewer.html#airport">
+<img src="airport.jpg" width="672" height="394" alt="Aircraft parked along the waterfront terminal.">
+<div class="legend"><span>01 &nbsp; / &nbsp; Aviation</span><b aria-hidden="true">↗</b></div>
+<h3>MNK Airport</h3></a>
+<a class="stop" href="viewer.html#alley">
+<img src="alley.jpg" width="668" height="445" alt="Diners at red tables under a line of paper lanterns.">
+<div class="legend"><span>02 &nbsp; / &nbsp; Street food</span><b aria-hidden="true">↗</b></div>
+<h3>Korean Food Alley</h3></a>
+<a class="stop" href="viewer.html#stadium">
+<img src="stadium.jpg" width="672" height="394" alt="Blue and white stands around a football pitch.">
+<div class="legend"><span>03 &nbsp; / &nbsp; Sport</span><b aria-hidden="true">↗</b></div>
+<h3>Stadium</h3></a>
+<a class="stop" href="viewer.html#marina">
+<img src="marina.jpg" width="672" height="394" alt="Small boats moored beside the boardwalk.">
+<div class="legend"><span>04 &nbsp; / &nbsp; Waterfront</span><b aria-hidden="true">↗</b></div>
+<h3>Marina and kayak docks</h3></a>
+<a class="stop" href="viewer.html#rides">
+<img loading="lazy" src="rides.jpg" width="672" height="394" alt="A Ferris wheel and rides at the edge of downtown.">
+<div class="legend"><span>05 &nbsp; / &nbsp; Rides</span><b aria-hidden="true">↗</b></div>
+<h3>Amusement park</h3></a>
+<a class="stop" href="viewer.html#chess">
+<img loading="lazy" src="chess.jpg" width="668" height="445" alt="A player moves a giant chess piece between the trees.">
+<div class="legend"><span>06 &nbsp; / &nbsp; In the park</span><b aria-hidden="true">↗</b></div>
+<h3>West Park Chess</h3></a>
+<a class="stop" href="viewer.html#arch">
+<img loading="lazy" src="arch.jpg" width="672" height="394" alt="Two red arch bridges over a narrow inlet.">
+<div class="legend"><span>07 &nbsp; / &nbsp; Bridges</span><b aria-hidden="true">↗</b></div>
+<h3>Eastern arches</h3></a>
+<a class="stop" href="viewer.html#market">
+<img loading="lazy" src="market.jpg" width="668" height="445" alt="The green Cedar Market sign above a row of shop windows.">
+<div class="legend"><span>08 &nbsp; / &nbsp; Shops</span><b aria-hidden="true">↗</b></div>
+<h3>Cedar Market</h3></a>
+<a class="stop" href="viewer.html#skyline-view">
+<img loading="lazy" src="skyline-view.jpg" width="672" height="394" alt="A broad green park surrounded by high-rises.">
+<div class="legend"><span>09 &nbsp; / &nbsp; Skyline</span><b aria-hidden="true">↗</b></div>
+<h3>Metrotown</h3></a>
+<a class="stop" href="viewer.html#metro">
+<img loading="lazy" src="metro.jpg" width="668" height="445" alt="Passengers outside the blue metro entrance at Tram 8.">
+<div class="legend"><span>10 &nbsp; / &nbsp; In transit</span><b aria-hidden="true">↗</b></div>
+<h3>Tram 8 Metro</h3></a>
+<a class="stop" href="viewer.html#coast">
+<img loading="lazy" src="coast.jpg" width="672" height="394" alt="A line of hotels beside the sea.">
+<div class="legend"><span>11 &nbsp; / &nbsp; Hotels</span><b aria-hidden="true">↗</b></div>
+<h3>Waterfront hotels</h3></a>
+<a class="stop" href="viewer.html#lighthouse">
+<img loading="lazy" src="lighthouse.jpg" width="672" height="394" alt="A lighthouse on a rocky beach.">
+<div class="legend"><span>12 &nbsp; / &nbsp; Coast</span><b aria-hidden="true">↗</b></div>
+<h3>Western lighthouse</h3></a></div>
+<footer>The 3D viewer needs WebGL 2 and may take a minute to open. Traffic starts paused. Routes and activity are illustrative.</footer></section>
+</main></body></html>

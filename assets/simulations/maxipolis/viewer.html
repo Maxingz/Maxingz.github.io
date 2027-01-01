@@ -1,0 +1,358 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../../favicon.svg"><meta name="theme-color" content="#082331">
+<title>Maxipolis • City model</title>
+<link rel="stylesheet" href="stamp.css?v=e0858e1d6e35">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eefaf9;background:#102b3a;font:14px/1.45 "Segoe UI",Arial,sans-serif;overflow:hidden}button,select{font:inherit;cursor:pointer;border:none;color:inherit;background:none}button:focus-visible,select:focus-visible{outline:3px solid #ffbc69}button:hover{color:#fff;background:#315063}
+#map,#ink{position:absolute;inset:0;width:100%;height:100%;display:block}#ink{pointer-events:none}#map{cursor:grab;touch-action:none}#map:active{cursor:grabbing}
+header,aside,#zoom,footer,#tip{position:absolute;background:#0b2232f5;border:1px solid #ffffff2a;box-shadow:0 6px 24px #001b3130;border-radius:14px}header{top:20px;left:20px;right:20px;display:flex;gap:16px;align-items:center;padding:10px 16px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:650;letter-spacing:-.6px}.brand svg{color:#77eed8}small,.eyebrow{font:600 10px/1.45 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase;color:#8aebdb}
+nav{display:flex;gap:4px}button{border-radius:8px;padding:9px 14px;font-weight:600;transition:background .15s}button[aria-pressed=true]{color:#0a2836;background:#83efdb}#reset{border:1px solid #527383}aside{top:104px;left:20px;width:272px;padding:20px;max-height:calc(100% - 175px);overflow:auto}h1{font-size:29px;letter-spacing:-1px;font-weight:600;margin:5px 0 9px;line-height:1.15}p{color:#bdd1dc;margin:8px 0 16px;font-size:13px}.key{display:flex;gap:10px;align-items:center;padding:8px 5px;width:100%;font-size:13px;text-align:left;font-weight:500}.key b{margin-left:auto;font:13px Consolas,monospace}i{display:inline-block;background:var(--c);width:10px;height:10px;border-radius:3px;flex:none}.key[aria-pressed=true]{background:#ffffff1f;color:white}.key:hover{background:#315063}select{width:100%;border:1px solid #507083;background:#162f42;padding:9px;border-radius:8px;margin:8px 0}hr{border:0;border-top:1px solid #ffffff26;margin:14px 0}#zoom{right:20px;bottom:68px;display:grid;padding:4px}#zoom button{font:22px "Segoe UI";padding:7px 12px}#tip{pointer-events:none;max-width:260px;padding:9px 14px;z-index:3;font-weight:500}footer{bottom:16px;left:20px;right:20px;display:flex;justify-content:space-between;padding:10px 16px;align-items:center;font-size:12px;color:#d6e4eb;gap:10px}#scale{border-bottom:2px solid #9be2d6;text-align:center;min-width:48px;white-space:nowrap}#wait{position:absolute;inset:42% 0 auto;text-align:center;pointer-events:none}details{font-size:12px;color:#c0d6de}summary{cursor:pointer;font-weight:600;color:#9be8d9}.home{background:#25465b;width:100%;margin:6px 0}.hint{font-size:12px;color:#b9ced8}
+@media(max-width:780px){header{inset:8px 8px auto;flex-wrap:wrap;gap:6px;padding:8px 10px}.brand{font-size:16px}.brand svg{width:23px;height:23px}nav{width:100%;order:3}nav button{flex:1;white-space:nowrap;padding:8px 5px;font-size:12px}#reset{padding:4px 9px;font-size:12px}aside{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:32%;padding:12px 16px}h1{font-size:21px;margin:4px 0}p{font-size:12px;margin:5px 0 8px}#zoom{right:8px;bottom:35%}#zoom button{font-size:19px}footer{display:none}.key{padding:6px}.eyebrow{font-size:9px}#items{display:grid;grid-template-columns:1fr 1fr;gap:1px 4px}.key b{font-size:11px}.key{font-size:12px;gap:5px}#items select{grid-column:1/-1}}
+@media(max-width:780px),(max-height:520px) and (orientation:landscape){
+ body.air aside{padding:12px 14px;max-height:36%}
+ body.air #label,body.air #intro,body.air hr,body.air footer{display:none}
+ body.air h1{margin:0 0 6px;font-size:20px}
+ body.air #items{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+ body.air .key{grid-column:span 2;padding:0;font-size:11px;gap:4px;color:#bdd1dc;white-space:nowrap;justify-content:center}
+ body.air .key i{display:none}
+ body.air .key b{margin:0;font-size:12px;color:white;order:-1}
+ body.air .home{grid-column:span 3;margin:4px 0 1px;padding:10px 0;font-size:13px;min-height:40px}
+ body.air .home:first-of-type{background:#84eddb;color:#0b2936}
+ body.air summary{padding-top:6px}
+ body.air #zoom{right:8px;bottom:calc(min(36%,165px) + 16px)}
+ body.air #zoom button{height:40px;width:40px;font-size:20px;padding:0}
+}
+@media(max-width:360px){
+ nav button{padding:8px 2px;font-size:11px}
+ body.air aside{padding:10px}
+ body.air .key{font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.air header{inset:6px 8px auto;flex-wrap:nowrap;padding:5px 9px;gap:6px}
+ body.air .brand{font-size:15px;gap:6px}
+ body.air .brand svg{width:22px;height:22px}
+ body.air nav{order:0;width:auto}
+ body.air nav button,body.air #reset{font-size:12px;padding:7px 9px;white-space:nowrap}
+ body.air aside{inset:62px auto auto 8px;width:186px;max-height:calc(100% - 70px);padding:10px}
+ body.air h1{font-size:17px}
+ body.air #items{display:flex;flex-direction:column;gap:3px}
+ body.air .key{justify-content:space-between}
+ body.air .key b{order:0}
+ body.air #zoom{bottom:8px}
+}
+@media(max-width:610px) and (max-height:520px) and (orientation:landscape){
+ body.air .brand{display:none}
+ body.air nav button,body.air #reset{font-size:11px;padding:7px 5px}
+ body.air aside{width:145px}
+}
+nav button{transition:none}body.town select{width:100%;margin:6px 0 8px}
+body.town .home[aria-pressed=true]{background:#83efdb;color:#0a2836}
+@media(max-width:780px){
+ body.town #items select{grid-column:1/-1;margin:0}
+ body.town #selection,body.town #intro,body.town #label{display:none}
+ body.town h1{font-size:18px}
+ body.town .home{margin:4px 0;padding:8px}
+ nav button{padding:7px 3px;font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.town header{flex-wrap:nowrap;gap:4px;padding:5px 8px}
+ body.town .brand{display:none}
+ body.town nav{order:0;width:auto;flex:1}
+ body.town #reset{white-space:nowrap}
+ body.town aside{left:8px;right:auto;width:192px;top:60px;bottom:auto;max-height:calc(100% - 70px)}
+ body.town #items{display:block}
+ body.town #zoom{bottom:8px}
+}
+body.town #items .motor{grid-column:1/-1}body.town .motor{color:#95efdf}body.town .motor:disabled{background:transparent;color:#b9cbd3;cursor:default}/* Shared viewer chrome. The screen remains available for the city. */
+:root{--deep:#082331;--mint:#94f0d4;--line:#d7fff22a}
+body{background:var(--deep);font-family:"Segoe UI",Arial,sans-serif}
+header,aside,footer,#zoom{background:#082331f5;border:1px solid var(--line);box-shadow:0 5px 24px #05293624;border-radius:16px}
+a{color:var(--mint);text-underline-offset:4px}
+:focus-visible{outline:3px solid #ffd18e;outline-offset:2px}
+#map:focus-visible{outline-offset:-4px}
+.brand a{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none}
+.brand a:hover,.brand a:focus{color:var(--mint)}
+.brand svg{width:27px;height:27px}
+nav button{padding:10px 16px}
+nav button[aria-pressed=true],body.town .home[aria-pressed=true]{background:var(--mint)}
+#reset{border-color:var(--line);min-height:40px}
+#zoom button{width:44px;height:44px;padding:0}
+body.town aside{width:282px}
+body.town h1{font-size:26px;line-height:1.08;font-weight:650;letter-spacing:-.9px;margin:9px 0}
+body.town #items{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+body.town #items select,body.town #items .motor{grid-column:1/-1}
+body.town #items select{margin:0 0 5px;background:#123746;border-color:#7da6b5}
+body.town #items .home{margin:0;padding:9px 4px;font-size:13px}
+body.town #items .motor:not(:disabled){background:var(--mint);color:#072c37}
+body.town #items .motor:not(:disabled):hover{background:#c2ffec}
+body.town .motor:not(:disabled)::before{content:'▶';padding-right:9px;font-size:11px}
+body.town .motor[data-on=true]::before{content:'Ⅱ'}
+body.town #selection{margin-top:14px}
+#items select,#items .home{min-height:43px}
+#intro{color:#cfdee4}
+#selection{font-variant-numeric:tabular-nums}
+summary{padding:4px 0}
+footer small{letter-spacing:1px}
+#wait:not([hidden]){display:grid;align-content:center;justify-items:center;inset:0;background:var(--deep);z-index:10;gap:14px;padding:22px;pointer-events:auto}
+#wait strong{font-size:clamp(30px,5vw,64px);letter-spacing:-.055em;line-height:1}
+#wait p{margin:0;color:#dcefe9;font-size:16px;max-width:31em}
+#wait small{font-size:12px}
+#wait a{padding:12px}
+body.loading header,body.loading aside,body.loading #zoom,body.loading footer{visibility:hidden}
+body.loading #map{pointer-events:none}
+@media(max-width:780px){
+ body.town aside{width:auto;max-height:36%;padding:12px}
+ body.town h1{font-size:19px;margin:0 0 9px;letter-spacing:-.4px}
+ body.town #items{grid-template-columns:1fr 1fr 1.24fr;gap:5px}
+ body.town #items .motor{grid-column:auto}
+ body.town #items .home{min-height:42px;font-size:12px;line-height:1.1}
+ body.town .motor:not(:disabled)::before{padding-right:4px;font-size:9px}
+ body.town #items select{margin:0;font-size:16px}
+ body.town hr{margin:10px 0 4px}
+ nav button{padding:9px 3px;min-height:39px}
+ #zoom{bottom:calc(36% + 14px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.town aside{width:192px;top:62px;max-height:calc(100% - 70px);padding:10px}
+ body.town #items{grid-template-columns:1fr 1fr}
+ body.town #items .motor{grid-column:1/-1}
+ body.town #items select{font-size:14px}
+ body.town #zoom{bottom:8px}
+ #reset{min-height:34px}
+}
+@media(max-width:360px){nav button{font-size:11px;padding-inline:1px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-height:520px) and (orientation:landscape){
+ body.town header{inset:6px 8px auto;gap:6px;padding:4px 8px}
+ body.town header nav button{padding:5px 8px;min-height:36px;font-size:12px}
+ body.town header nav{width:auto;order:0}
+ body.town aside{top:60px;max-height:calc(100% - 68px);border-radius:12px}
+ body.town #intro,body.town #label,body.town #selection,body.town footer{display:none}
+ body.town h1{font-size:18px;margin:0 0 8px}
+ body.town hr{margin:7px 0}
+ body.town #items .home,body.town #items select{min-height:37px;padding:7px 4px}
+ body.town #zoom{bottom:8px}
+}
+@media(max-height:520px) and (max-width:610px) and (orientation:landscape){
+ body.town header nav button{font-size:11px;padding:4px 2px}
+ body.town #reset{padding:5px;font-size:11px}
+}
+
+#city-menu{position:fixed;inset:0;margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;overflow:auto;overscroll-behavior:contain;background:#07212d}
+#city-menu::backdrop{background:#07212d}
+@media(max-height:520px) and (orientation:landscape){
+ body:is(.town,.air,.atlas) header .brand,body header div.brand{display:flex;font-size:0}
+ body header div.brand a{gap:0;min-width:30px;min-height:32px;justify-content:center}
+}
+/* All views stay reachable on narrow screens. */
+nav{gap:2px}
+nav button{padding:10px 13px}
+body.atlas aside{width:288px;padding:16px;max-height:calc(100% - 176px)}
+.atlas h1{font-size:26px;line-height:1.12;margin:6px 0 8px}
+.atlas #items{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.atlas #items>*{margin:0;min-width:0}
+.atlas #items :is(select,.key,.wide,.main,.line-status){grid-column:1/-1}
+.atlas #items button{min-height:38px;background:#204352;font-size:13px;padding:8px 6px;line-height:1.2}
+.atlas #items .key{padding:6px 10px;background:#123442}
+.atlas #items .key i{border-radius:5px;height:5px;width:18px}
+.atlas #items .district-key{font-size:12px;text-align:left;padding:5px 8px;border-left:4px solid var(--swatch)}
+.atlas #items button:hover{background:#365c6b}
+.atlas #items .main,.atlas #items button[aria-pressed=true]{background:#93f1da;color:#062532}
+.atlas #items .main:hover{background:#cbffed}
+.atlas #items button[aria-pressed=true] b{color:#062532}
+.atlas .line-status{color:#d6f7ee;text-align:center;font-size:13px;padding:6px 0;font-variant-numeric:tabular-nums}
+.atlas #selection:not(:empty){margin-top:10px}
+.atlas #intro{font-size:13px;margin-bottom:10px}
+@media(min-width:781px) and (max-width:1080px){
+ header{gap:7px;padding:9px}
+ nav button{font-size:12px;padding:9px 6px}
+ .brand{font-size:16px}
+ #reset{padding-inline:8px;font-size:12px}
+}
+@media(max-width:780px){
+ body:not(.air) header,body.air header{gap:4px;padding:6px 8px}
+ body nav,body.air nav,body.town nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:2px}
+ body nav button,body.town nav button,body.air nav button{font-size:12px;padding:5px 2px;min-height:33px}
+ body.atlas aside{width:auto;max-height:38%;padding:10px}
+ body.atlas #intro,body.atlas #label,body.atlas #items .district-key,body.atlas hr,body.atlas details{display:none}
+ body.atlas h1{font-size:18px;margin:0 0 7px}
+ body.atlas #items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ body.atlas #items .key{grid-column:auto;font-size:12px;padding:6px 7px;min-height:34px;gap:5px}
+ body.atlas #items .key i{width:10px}
+ body.atlas #items .key b{font-size:11px}
+ body.atlas #items select{font-size:15px;min-height:38px;padding:6px}
+ body.atlas #items button{font-size:12px;min-height:34px}
+ body.atlas #items .line-status{padding:2px}
+ body.atlas #zoom{bottom:calc(38% + 12px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body header,body.air header,body.town header{inset:5px 7px auto;flex-wrap:nowrap;padding:4px 6px}
+ body header .brand,body footer{display:none}
+ body header nav,body.town header nav,body.air header nav{display:flex;order:0;width:auto;flex:1}
+ body header nav button,body.town header nav button,body.air header nav button{padding:6px 3px;min-height:32px;font-size:11px;white-space:nowrap}
+ body #reset{white-space:nowrap;font-size:11px;padding:4px}
+ body.atlas aside{inset:55px auto auto 8px;width:212px;max-height:calc(100% - 62px);padding:10px}
+ body.atlas #zoom{bottom:8px}
+ body.atlas h1{font-size:17px;margin:0 0 5px}
+ body.atlas #intro,body.atlas #label,body.atlas #items .district-key,body.atlas hr,body.atlas details{display:none}
+ body.atlas #items .key{grid-column:1/-1;padding:6px 8px}
+}
+@media(max-width:568px) and (orientation:landscape){
+ body header nav,body.air header nav,body.town header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.atlas aside,body.town aside,body.air aside{top:85px;max-height:calc(100% - 92px)}
+}
+
+body.subsurface{background:#eee}body.subsurface>:is(canvas,header,aside,footer,#zoom,#tip){filter:grayscale(1)}
+body.subsurface #items .key i{outline:1px solid #ccc}
+
+body.town #items select{min-width:0;width:100%;text-overflow:ellipsis}
+body.town h1{overflow-wrap:anywhere}
+
+body.town #items .poi-note{grid-column:1/-1;color:#d5e5e9;font-size:13px;line-height:1.38;margin:0 1px 6px}
+@media(max-width:780px),(max-height:520px){body.town #items .poi-note{font-size:12px;margin:0;line-height:1.25}}
+
+body.town #items .projection{grid-column:1/-1;order:2;font-size:13px;background:#204352;color:#dff8fa;min-height:34px;margin:0;border:1px solid #96d7da48}
+body.town #items .projection:hover{background:#315667}
+.atlas #items .film{background:#183e50;border:1px solid #8ae3ca90;color:#b4f8e6;font-weight:600}
+body.watching>:is(header,aside,footer,#ink,#zoom,#tip){visibility:hidden}
+body.atlas aside{scrollbar-width:thin;scrollbar-color:#517681 transparent}
+.game-film{position:fixed;inset:0;margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;color:#fff;overflow:hidden}
+.game-film::backdrop{background:transparent}
+.game-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;background:#06141c;transition:opacity .55s ease;pointer-events:none}
+.game-film.playing video{opacity:1;pointer-events:auto}
+.game-film button,.game-film span{position:absolute;top:14px;background:#082331ed;color:white;padding:11px 15px;border-radius:12px;font:600 14px "Segoe UI",sans-serif}
+.game-film button{left:14px;min-height:44px}
+.game-film span{right:14px;max-width:52%;font-weight:400;text-align:right}
+@media(prefers-reduced-motion:reduce){.game-film video{transition:none}}
+#pinbar{display:none;position:fixed;right:20px;width:244px;max-height:calc(100dvh - 185px);z-index:3;font-size:13px;background:rgba(6,32,46,.82);border:1px solid #dcffff48;box-shadow:0 5px 24px #05293630;border-radius:16px;padding:8px;backdrop-filter:blur(9px);color:#f7ffff}
+body.town:not(.loading) #pinbar{display:flex;flex-direction:column}
+#pinbar [hidden]{display:none}
+#pinbar button{border-radius:8px;min-height:0;margin:0;padding:5px 8px;font-size:inherit;font-weight:600;white-space:nowrap}
+#pinbar button:hover{background:#bedee725}
+#pinbar button:focus-visible{outline-offset:-2px}
+#pinbar #pin-picker{display:flex;align-items:center;gap:8px;width:100%;padding:6px;font-size:15px}
+#pin-picker svg{color:#91f4d4}
+#pin-picker span{margin-left:auto;font-size:18px;line-height:15px}
+#pin-picker[aria-expanded=true] span{transform:rotate(180deg)}
+#pin-count{font-size:12px;color:#aff7e1;background:#95fce319;border-radius:20px;padding:2px 9px;font-variant-numeric:tabular-nums}
+#pin-groups,#pin-places{display:flex;flex-direction:column;min-height:0}
+.pin-tools,.pin-tabs{display:flex;gap:4px;margin:6px 0}
+#pinbar .pin-tools button{flex:auto;font-size:12px;background:#d2f6ff14;padding:7px 6px}
+#pinbar .pin-tools button[aria-pressed=true]{color:#092b39;background:#94f0d4}
+.pin-tabs{padding-bottom:4px;border-bottom:1px solid #d4ffff30}
+.pin-tabs button{flex:1;color:#b4cbd4}
+#pinbar .pin-tabs [aria-pressed=true]{color:white;background:#c2fffa24}
+.pin-grid,#pin-rows{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8ec1c8 transparent}
+#pinbar .pin-grid button{display:flex;width:100%;align-items:center;text-align:left;gap:9px;font-weight:500;white-space:normal;padding:4px 7px;min-height:27px}
+.pin-grid small{margin-left:auto;font-size:11px;color:#d6e5ea;letter-spacing:0}
+.pin-grid i{border:1px solid #ffffff80;background:transparent;width:16px;height:16px;flex:none;border-radius:5px;display:grid;place-content:center;font-style:normal;font-weight:700;color:white}
+.pin-grid [aria-checked=true] i,.pin-grid [aria-checked=mixed] i{background:var(--pin);text-shadow:0 1px 3px #000b}
+.pin-grid [aria-checked=true] i::before{content:'✓'}
+.pin-grid [aria-checked=mixed] i::before{content:'−'}
+#pin-places label,#pin-rows div{display:flex;align-items:center;gap:7px;padding:4px}
+#pin-rows div{border-top:1px solid #ffffff1c}
+#pinbar #pin-rows button{white-space:normal;text-align:left;padding:4px;flex:1;font-weight:500}
+#pinbar input[type=checkbox]{height:16px;width:16px;cursor:pointer;accent-color:#77e7c9;flex-shrink:0}
+#pin-search{background:#092833af;color:white;border:1px solid #c6e4ec77;font:inherit;border-radius:8px;padding:8px;margin:4px}
+#pin-search::placeholder{color:#c9dfe6}
+body.town #items #pin-single{grid-column:1/-1;min-height:34px;background:#1d4556;font-size:13px;margin:0}
+@media(min-width:981px) and (min-height:561px){body.town.pins-open #zoom{right:274px}}
+@media(max-width:980px),(max-height:560px){
+ #pinbar{right:8px;max-height:calc(100dvh - 166px);padding:5px;width:255px}
+ #pinbar:has(#pin-groups[hidden]){width:fit-content}
+ #pinbar .pin-grid button{min-height:36px}
+ #pin-search{font-size:16px}
+}
+@media(max-height:560px){#pinbar{max-height:calc(100dvh - 112px)}}
+@media(max-height:360px){#pinbar{max-height:calc(100dvh - 102px)}#pinbar .pin-tools,#pinbar .pin-tabs{margin:1px 0}}
+
+.exit { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 40px; text-decoration: none; font-size: 23px; }
+.exit span { font-size: 14px; font-weight: 600; }
+.exit:hover { color: white; }
+#wait { overflow: auto; }
+#city-progress {
+  width: min(360px, 78vw);
+  height: 9px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #274857;
+  accent-color: var(--mint);
+}
+#city-progress[value] { appearance: none; }
+#city-progress::-webkit-progress-bar { background: #274857; }
+#city-progress::-webkit-progress-value { background: var(--mint); border-radius: 8px; }
+#city-progress::-moz-progress-bar { background: var(--mint); border-radius: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  #wait:not([hidden]), body:not(.loading) #map { animation: enter-city 320ms ease-out; }
+  @keyframes enter-city { from { opacity: 0; } }
+}
+@media (max-width: 1199px) {
+  .exit span { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .exit { min-width: 32px; min-height: 32px; }
+  #wait:not([hidden]) { gap: 6px; padding: 8px; }
+}
+@media (max-height: 420px) {
+  #wait .city-stamp { position: static; font-size: 24px; margin-bottom: 12px; }
+}
+</style><link rel="stylesheet" href="tour.css?v=f6439260d401"></head><body class="loading">
+<canvas id="map" tabindex="0" aria-describedby="navigationHelp" aria-label="Interactive 3D model of Maxipolis"></canvas><canvas id="ink" aria-hidden="true"></canvas>
+ <div id="wait" role="status" aria-live="polite"><span class="city-stamp"><span>IN PROGRESS</span></span><small>MAXIPOLIS &nbsp; / &nbsp; CITY STUDY</small><strong>Loading the city</strong>
+ <progress id="city-progress" max="4" aria-label="Loading Maxipolis" aria-describedby="stage" hidden></progress>
+ <p id="stage">Downloading the city. This can take a minute on a phone.</p>
+ <noscript>Interactive exploration needs JavaScript. The preview works without it.</noscript>
+ <a href="index.html">Choose another starting point</a>
+ <a href="../../../simulations.html#maxipolis">← Back to Simulations</a></div>
+<header>
+<a class="exit" href="../../../simulations.html#maxipolis" aria-label="Back to Simulations" title="Back to Simulations">←<span> Simulations</span></a>
+<div class="brand"><a href="index.html" aria-label="Maxipolis starting points"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2 25V7l8 7 6-10 6 10 8-7v18l-14 4Z"/><path d="M2 17l8 6 6-11 6 11 8-6"/></svg>Maxipolis</a></div><nav aria-label="Map views"><button>City</button><button>Districts</button><button>Transit</button><button>Underground</button><button>Airport</button><button aria-label="Public services">Services</button></nav><button id="reset">↺ Reset view</button></header>
+<aside><div class="eyebrow" id="label"></div><h1 id="title" aria-live="polite"></h1><p id="intro"></p><div id="items"></div><div id="selection" class="hint"></div><hr><details><summary>Controls &amp; model notes</summary><p id="navigationHelp">Drag with the left or middle mouse button to rotate and tilt. Drag with one finger to rotate. Right-drag, Shift-drag or use two fingers to pan. WASD or arrows pan and Q/E rotate. Pinch or scroll to zoom. With the map focused, use + and − to zoom, and Home to reset.</p><p>Gurtville • 3 April 2026 • 226,576 residents. This local study uses the saved terrain, network nodes, building locations, lot sizes and rotations. The city uses local game meshes up close and simplified forms at a distance. Landmark details, landscaping, window reflections and road finishes are artistic reconstructions. Some sites are approximate. Street traffic follows illustrative loops on the saved network at district zoom. The scale refers to the centre of the view. Flight timing and gate assignments are illustrative. Aircraft follow saved runway and taxiway routes with approximated turns. The apron, lighting and connections are approximations. Nearby building heights are illustrative.</p><p>Transit traces saved paths along approximate road and track centrelines. Twelve short bus path gaps use direct joins. Colours identify modes. Service markers identify selected facility types by asset name. No live traffic, ridership or coverage simulation.</p></details></aside>
+<div id="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Turn view 90 degrees" title="Turn view 90°">↻</button></div>
+<footer><span>Drag to rotate and tilt　·　Right-drag to pan　·　Scroll to zoom</span><span id="scale"></span><small>Work in progress</small></footer><div id="tip" hidden></div>
+<script src="tour.js?v=b1dec174e8ca"></script>
+<script>
+  const loadingMessage = document.getElementById('stage');
+  const loadingTitle = document.querySelector('#wait strong');
+  const cityProgress = document.getElementById('city-progress');
+  // Reuse the viewer's canvas so unsupported devices can skip the city download.
+  if (document.getElementById('map').getContext('webgl2', { antialias: true })) {
+    cityProgress.hidden = false;
+    const city = document.createElement('script');
+    city.src = 'city.js?v=44591897adea';
+    city.onerror = () => {
+      cityProgress.hidden = true;
+      loadingTitle.textContent = 'City download interrupted';
+      loadingMessage.textContent = 'Reload to try again or explore the preview below.';
+    };
+    document.body.append(city);
+  } else {
+    loadingTitle.textContent = '3D view unavailable';
+    loadingMessage.textContent = 'This viewer needs WebGL 2. You can still visit the featured places in the gallery.';
+  }
+</script></body></html>
+
+<!--The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->

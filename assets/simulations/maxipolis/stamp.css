@@ -1,0 +1,82 @@
+.city-stamp {
+  position: absolute;
+  z-index: 3;
+  top: clamp(28px, 4vw, 64px);
+  left: clamp(18px, 2vw, 36px);
+  transform: rotate(-9deg);
+  color: #ed1823;
+  font: 900 clamp(36px, 5.25vw, 84px)/1 Impact, "Arial Narrow", "Roboto Condensed", sans-serif;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.city-stamp > span {
+  display: block;
+  position: relative;
+  padding: 0.2em 0.32em;
+  border-radius: 0.22em;
+  box-shadow: inset 0 0 0 0.13em currentColor;
+  /* Inline so the ink also wears away when opened directly from disk. */
+  --wear: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 96' preserveAspectRatio='none'>\
+    <filter id='wear' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'>\
+      <feTurbulence type='fractalNoise' baseFrequency='.025 .045' numOctaves='2' seed='4' result='patches'/>\
+      <feTurbulence type='fractalNoise' baseFrequency='.21 .31' numOctaves='4' seed='8'/>\
+      <feComposite in2='patches' operator='arithmetic' k2='.72' k3='.28'/>\
+      <feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -28 0 0 0 17.65'/>\
+    </filter><rect width='320' height='96' filter='url(%23wear)'/></svg>");
+  -webkit-mask: var(--wear) center / 100% 100%;
+  mask: var(--wear) center / 100% 100%;
+}
+
+.city-stamp > span::after {
+  content: "";
+  position: absolute;
+  inset: 0.17em;
+  border-radius: 0.05em;
+  box-shadow: inset 0 0 0 0.03em currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The wooden block makes contact at 340ms. Only the ink stays behind. */
+  .city-stamp::after {
+    content: "";
+    position: absolute;
+    inset: -0.06em;
+    border-radius: 0.2em;
+    background:
+      radial-gradient(circle at 47% 39%, #fcb674 0.01em, #99431c 0.31em, #441908 0.55em, transparent 0.57em),
+      radial-gradient(circle at 50% 50%, #4a1d0c 0.58em, #dfa26b 0.61em, #622507 0.68em, transparent 0.7em),
+      radial-gradient(ellipse 0.98em 0.72em at 54% 64%, #371204db 40%, transparent),
+      repeating-linear-gradient(4deg, #56240622 0 1px, transparent 2px 5px),
+      linear-gradient(#efb877, #ca7737 60%, #a95321);
+    box-shadow: inset 0 0.04em 0.04em #fff8, inset 0 -0.05em 0.05em #56240688,
+      0 0.09em #643013, 0 0.16em #331617, 0 0.19em 0.1em #190e0970;
+    opacity: 0;
+    animation: stamp-strike 500ms 140ms both;
+  }
+  .city-stamp > span { animation: stamp-print 340ms steps(1) backwards; }
+  .maxipolis-stage.is-maximized:not(.is-visiting-district) > .maxipolis-scene,
+  #wait > :not(.city-stamp) { animation: stamp-impact 220ms 340ms ease-out; }
+
+  @keyframes stamp-strike {
+    0% { opacity: 0; transform: translate(-30%, -100%) rotate(-14deg) scale(2.3); animation-timing-function: ease-out; }
+    16% { opacity: 1; transform: translate(-14%, -44%) rotate(-6deg) scale(1.7); animation-timing-function: cubic-bezier(.45, 0, .9, .55); }
+    40% { transform: translateY(-0.12em) scale(1.02, 0.96); }
+    53% { transform: translateY(-0.16em); animation-timing-function: cubic-bezier(.45, 0, .7, .6); }
+    86% { opacity: 1; transform: translate(-15%, -200%) rotate(5deg) scale(1.75); }
+    100% { opacity: 0; transform: translate(-21%, -290%) rotate(7deg) scale(2); }
+  }
+  @keyframes stamp-print {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes stamp-impact {
+    0% { translate: 0 0; }
+    12% { translate: 0 5px; scale: 1.018; }
+    36% { translate: 0 -3px; scale: 1.012; }
+    61% { translate: 0 1px; scale: 1.005; }
+    100% { translate: 0 0; scale: 1; }
+  }
+}

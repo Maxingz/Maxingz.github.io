@@ -1,0 +1,61 @@
+/* The tour card, its arrow, the control it points at and the moving mouse or fingertips. */
+.tour, .tour-gesture { --go: #ffc857; position: fixed; z-index: 5; border: 2px solid var(--go); border-radius: 14px; background: #082331; color: #fff; }
+.tour { width: 310px; padding: 12px 14px; box-shadow: 0 6px 26px #00121d80; font-size: 15px; line-height: 1.42; }
+.tour[hidden], .tour-gesture[hidden], .tour-dim[hidden] { display: none; }
+.tour::before { position: absolute; width: 18px; height: 14px; background: var(--go); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tour:not([data-side=""])::before { content: ""; }
+.tour[data-side="up"]::before { left: calc(var(--arrow) - 11px); top: -15px; }
+.tour[data-side="down"]::before { left: calc(var(--arrow) - 11px); bottom: -15px; rotate: 180deg; }
+.tour[data-side="left"]::before { left: -17px; top: calc(var(--arrow) - 9px); rotate: -90deg; }
+.tour[data-side="right"]::before { right: -17px; top: calc(var(--arrow) - 9px); rotate: 90deg; }
+.tour p { margin: 0 0 8px; color: inherit; font-size: inherit; }
+.tour b { color: var(--go); }
+.tour div { display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin: 0 -6px -4px; }
+.tour span { margin: 0 auto 0 6px; color: #bdd1dc; font-size: 13px; white-space: nowrap; }
+.tour button { min-height: 36px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.tour button:disabled { opacity: 0.4; cursor: default; }
+.tour .tour-next { background: var(--go); color: #2b1d00; }
+.tour .tour-next:hover { background: #ffdc94; color: #2b1d00; }
+
+.tour.tour-offer { width: min(440px, 100vw - 32px); padding: 26px 28px 24px; font-size: 20px; text-align: center; }
+.tour-offer p { margin-bottom: 18px; }
+.tour-offer div { justify-content: center; gap: 10px; margin: 0; }
+.tour-offer button { min-height: 46px; padding: 0 20px; font-size: 16px; }
+
+.tour-tools { display: flex; flex: none; gap: 8px; }
+#tour-open { min-height: 40px; border: 1px solid var(--line); white-space: nowrap; }
+#tour-open[aria-pressed="true"] { background: #ffc857; color: #2b1d00; }
+
+body .tour-at.tour-at.tour-at { outline: 3px solid #ffc857; outline-offset: 2px; animation: tour-throb 1.3s ease-in-out infinite; }
+body #pinbar .tour-at.tour-at { outline-offset: -2px; }
+body button.tour-at.tour-at.tour-at { background: #ffc857 !important; color: #2b1d00 !important; }
+@keyframes tour-throb { 50% { box-shadow: 0 0 0 7px #ffc85755; } }
+
+.tour-dim { position: absolute; inset: 0; background: #02101a73; pointer-events: none; }
+.tour-gesture { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 12px; font-size: 15px; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); }
+.tour-gesture svg { width: 68px; height: 64px; }
+.tour-gesture :is(.body, .wheel) { fill: none; stroke: #fff; stroke-width: 2.5; }
+.tour-gesture .lit { fill: var(--go); animation: tour-lit 1.3s ease-in-out infinite; }
+.tour-gesture .arrow { fill: none; stroke: var(--go); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tour-gesture .slide { animation: tour-slide 1.8s ease-in-out infinite; }
+.tour-gesture .roll { animation: tour-roll 1.3s ease-in-out infinite; }
+.tour-gesture .apart { animation: tour-apart 1.8s ease-in-out infinite; }
+.tour-gesture .back { animation-name: tour-back; }
+@keyframes tour-lit { 50% { opacity: 0.45; } }
+@keyframes tour-slide { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+@keyframes tour-roll { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(5px); } }
+@keyframes tour-apart { 0%, 100% { transform: none; } 50% { transform: translate(-10px, 8px); } }
+@keyframes tour-back { 0%, 100% { transform: none; } 50% { transform: translate(10px, -8px); } }
+
+body:is(.loading, .watching) :is(.tour, .tour-gesture, .tour-dim) { visibility: hidden; }
+
+@media (max-width: 780px), (max-height: 520px) {
+  .tour { padding: 10px 12px; font-size: 14px; }
+  .tour button { min-height: 44px; }
+  .tour-gesture { gap: 8px; padding: 2px 12px 2px 6px; font-size: 13px; }
+  .tour-gesture svg { width: 44px; height: 40px; }
+  #tour-open { padding: 4px 12px; font-size: 12px; }
+}
+@media (max-width: 780px) { .brand { margin-right: auto; } }
+@media (max-height: 520px) and (orientation: landscape) { #tour-open { min-height: 34px; padding: 4px 6px; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .tour-at.tour-at.tour-at, .tour-gesture * { animation: none !important; } }
